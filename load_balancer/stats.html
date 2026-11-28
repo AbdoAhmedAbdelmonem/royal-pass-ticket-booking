@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Royal Pass • Load Balancer Stats (:8088)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+      --md-primary: #1a56db;
+      --md-on-primary: #ffffff;
+      --md-primary-container: #dbe6ff;
+      --md-on-primary-container: #001849;
+      --md-secondary: #0e7490;
+      --md-secondary-container: #cffafe;
+      --md-on-secondary-container: #083344;
+      --md-success: #15803d;
+      --md-success-container: #dcfce7;
+      --md-on-success-container: #052e16;
+      --md-warning: #b45309;
+      --md-warning-container: #fef3c7;
+      --md-on-warning-container: #451a03;
+      --md-error: #b91c1c;
+      --md-error-container: #fee2e2;
+      --md-on-error-container: #450a0a;
+      --md-surface: #f7f9fc;
+      --md-surface-low: #eff3fa;
+      --md-surface-container: #e8edf6;
+      --md-surface-high: #dde5f2;
+      --md-on-surface: #121722;
+      --md-on-surface-variant: #4a5568;
+      --md-outline: #747d8c;
+      --md-outline-variant: #cbd5e1;
+      --md-code-bg: #eef2f9;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --md-primary: #8ab4f8;
+      --md-on-primary: #062e6f;
+      --md-primary-container: #1b3a70;
+      --md-on-primary-container: #d3e3fd;
+      --md-secondary: #67e8f9;
+      --md-secondary-container: #164e63;
+      --md-on-secondary-container: #cffafe;
+      --md-success: #4ade80;
+      --md-success-container: #0f3f24;
+      --md-on-success-container: #bbf7d0;
+      --md-warning: #fbbf24;
+      --md-warning-container: #452707;
+      --md-on-warning-container: #fde68a;
+      --md-error: #f87171;
+      --md-error-container: #5c1919;
+      --md-on-error-container: #fecaca;
+      --md-surface: #0b101b;
+      --md-surface-low: #111827;
+      --md-surface-container: #172033;
+      --md-surface-high: #1f2a40;
+      --md-on-surface: #edf2f7;
+      --md-on-surface-variant: #9aa7bd;
+      --md-outline: #64748b;
+      --md-outline-variant: #29354d;
+      --md-code-bg: #0f1626;
+    }
+
+    * {
+      box-sizing: border-box;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    *::-webkit-scrollbar {
+      display: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--md-surface);
+      color: var(--md-on-surface);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", Consolas, monospace;
+    }
+
+    .shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 20px;
+      border-radius: 24px;
+      background: var(--md-surface-low);
+      border: 1px solid var(--md-outline-variant);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--md-on-surface-variant);
+      margin-top: 2px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill,
+    .btn,
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      text-decoration: none;
+      border: 1px solid var(--md-outline-variant);
+      background: var(--md-surface-container);
+      color: var(--md-on-surface);
+      cursor: pointer;
+      transition: opacity 0.16s ease, transform 0.16s ease, background-color 0.16s ease;
+    }
+
+    .btn:hover,
+    .btn-link:hover {
+      opacity: 0.9;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .pill-live {
+      background: var(--md-success-container);
+      color: var(--md-on-success-container);
+      border-color: transparent;
+    }
+
+    .pill-warn {
+      background: var(--md-warning-container);
+      color: var(--md-on-warning-container);
+      border-color: transparent;
+    }
+
+    .pill-err {
+      background: var(--md-error-container);
+      color: var(--md-on-error-container);
+      border-color: transparent;
+    }
+
+    .pill-primary {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      border-color: transparent;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: currentColor;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot.pulse {
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      border-radius: 24px;
+      background: var(--md-surface-low);
+      border: 1px solid var(--md-outline-variant);
+      padding: 18px 20px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--md-on-surface-variant);
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 6px;
+      line-height: 1.15;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--md-on-surface-variant);
+      margin-top: 6px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--md-on-surface-variant);
+      margin: 2px 0 0;
+    }
+
+    .nodes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .node-card {
+      border-radius: 22px;
+      background: var(--md-surface-container);
+      border: 1px solid var(--md-outline-variant);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .node-card.is-down {
+      border-color: var(--md-error);
+    }
+
+    .node-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .node-name {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .chip-ok {
+      background: var(--md-success-container);
+      color: var(--md-on-success-container);
+    }
+
+    .chip-down {
+      background: var(--md-error-container);
+      color: var(--md-on-error-container);
+    }
+
+    .chip-next {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+    }
+
+    .node-addrs {
+      font-size: 12px;
+      color: var(--md-on-surface-variant);
+    }
+
+    .bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--md-on-surface-variant);
+    }
+
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--md-surface-high);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--md-primary);
+      transition: width 0.35s ease;
+    }
+
+    .stats-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .mini-box {
+      border-radius: 14px;
+      background: var(--md-surface-low);
+      border: 1px solid var(--md-outline-variant);
+      padding: 9px 11px;
+    }
+
+    .mini-label {
+      font-size: 10.5px;
+      color: var(--md-on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .mini-val {
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .err-box {
+      border-radius: 12px;
+      background: var(--md-error-container);
+      color: var(--md-on-error-container);
+      padding: 8px 10px;
+      font-size: 11.5px;
+      word-break: break-word;
+    }
+
+    .rr-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: var(--md-code-bg);
+      border: 1px solid var(--md-outline-variant);
+    }
+
+    .rr-chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .rr-1 {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+    }
+
+    .rr-2 {
+      background: var(--md-secondary-container);
+      color: var(--md-on-secondary-container);
+    }
+
+    .rr-3 {
+      background: var(--md-success-container);
+      color: var(--md-on-success-container);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 18px;
+      border: 1px solid var(--md-outline-variant);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 11px 14px;
+      background: var(--md-surface-container);
+      color: var(--md-on-surface-variant);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--md-outline-variant);
+    }
+
+    tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--md-outline-variant);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--md-surface-container);
+    }
+
+    .empty {
+      padding: 28px;
+      text-align: center;
+      color: var(--md-on-surface-variant);
+      font-size: 13px;
+    }
+
+    .pagination-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 4px;
+    }
+
+    .page-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--md-on-surface-variant);
+    }
+
+    .page-size-select {
+      min-height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--md-outline-variant);
+      background: var(--md-surface-container);
+      color: var(--md-on-surface);
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .page-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .page-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      min-height: 34px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--md-outline-variant);
+      background: var(--md-surface-container);
+      color: var(--md-on-surface);
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .page-btn:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    .page-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .page-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .page-btn.active {
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      border-color: transparent;
+    }
+
+    @media (max-width: 980px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .nodes-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("royalpass-theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">LB</div>
+        <div>
+          <div class="brand-title">Royal Pass • TCP Load Balancer Console</div>
+          <div class="brand-sub mono" id="listenSubtitle">127.0.0.1:26250 • Round-Robin Proxy • Stats :8088</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <span id="quorumBadge" class="pill pill-live">
+          <span class="dot pulse"></span>
+          <span id="quorumText">Connecting...</span>
+        </span>
+        <button id="autoBtn" class="btn pill-primary" type="button">● Live 1.5s</button>
+        <button id="refreshBtn" class="btn" type="button">↻ Refresh</button>
+        <a class="btn-link" href="/stats.json" target="_blank" rel="noreferrer">Raw JSON ↗</a>
+        <a class="btn-link" href="http://127.0.0.1:3000/cluster" target="_blank" rel="noreferrer">Cluster Lab ↗</a>
+        <button id="themeBtn" class="btn" type="button" aria-label="Toggle Light or Dark theme">◐ Theme</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="Load Balancer Summary">
+      <div class="card">
+        <div class="kpi-label">Routing Algorithm</div>
+        <div class="kpi-value mono" id="kpiAlgo">—</div>
+        <div class="kpi-sub mono" id="kpiUptime">Uptime: —</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Healthy Backends</div>
+        <div class="kpi-value mono" id="kpiHealthy">—</div>
+        <div class="kpi-sub mono" id="kpiNext">Next target: —</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Total Routed Sockets</div>
+        <div class="kpi-value mono" id="kpiRouted">—</div>
+        <div class="kpi-sub mono" id="kpiActiveRate">Active: — • Rate: —</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Failovers &amp; Failed Probes</div>
+        <div class="kpi-value mono" id="kpiFailovers">—</div>
+        <div class="kpi-sub mono" id="kpiFailedConns">Failed attempts: —</div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Backend Node Pool">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">CockroachDB Backend Pool</h2>
+          <p class="section-sub">Active TCP forwarding targets health-checked every 1s via /health?ready=1</p>
+        </div>
+        <span class="pill mono" id="lastSyncPill">Syncing...</span>
+      </div>
+      <div class="nodes-grid" id="nodesGrid">
+        <div class="empty">Loading backend pool telemetry...</div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Recent Routed Connections">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Recent Round-Robin Traffic Stream</h2>
+          <p class="section-sub">Latest 40 TCP connections distributed across ready CockroachDB nodes</p>
+        </div>
+        <span class="pill mono" id="streamCountPill">0 events</span>
+      </div>
+
+      <div id="rrStrip" class="rr-strip mono">
+        <span style="font-size: 11.5px; color: var(--md-on-surface-variant);">Waiting for routed connections...</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Timestamp</th>
+              <th>Assigned Node</th>
+              <th>SQL Backend</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="routesBody">
+            <tr><td colspan="5" class="empty">No routed connections recorded yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination-bar" aria-label="Traffic stream pagination">
+        <div class="page-info mono">
+          <span id="pageRangeText">Showing 0 of 0</span>
+          <label style="display:inline-flex;align-items:center;gap:6px;">
+            <span>Rows</span>
+            <select id="pageSizeSelect" class="page-size-select mono" aria-label="Rows per page">
+              <option value="5">5</option>
+              <option value="8" selected>8</option>
+              <option value="12">12</option>
+              <option value="20">20</option>
+            </select>
+          </label>
+        </div>
+        <div id="pageControls" class="page-controls mono"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const state = {
+      auto: true,
+      timer: null,
+      prevRouted: null,
+      prevTime: null,
+      page: 1,
+      pageSize: 8,
+      lastData: null,
+    };
+
+    function formatBytes(bytes) {
+      const n = Number(bytes || 0);
+      if (n < 1024) return n + " B";
+      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+      if (n < 1024 * 1024 * 1024) return (n / (1024 * 1024)).toFixed(2) + " MB";
+      return (n / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+    }
+
+    function formatDuration(sec) {
+      const s = Math.max(0, Math.floor(Number(sec || 0)));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const rem = s % 60;
+      if (h > 0) return `${h}h ${String(m).padStart(2, "0")}m ${String(rem).padStart(2, "0")}s`;
+      return `${m}m ${String(rem).padStart(2, "0")}s`;
+    }
+
+    function formatAgo(unixSec) {
+      if (!unixSec) return "never";
+      const diff = Math.max(0, Math.round(Date.now() / 1000 - unixSec));
+      return diff <= 1 ? "just now" : `${diff}s ago`;
+    }
+
+    function formatTimestamp(unixSec) {
+      const d = new Date(Number(unixSec) * 1000);
+      return d.toLocaleTimeString("en-US", {
+        hour12: false,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      }) + "." + String(d.getMilliseconds()).padStart(3, "0");
+    }
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
+
+    function render(data) {
+      const backends = Array.isArray(data.backends) ? data.backends : [];
+      const routes = Array.isArray(data.recent_routes) ? data.recent_routes : [];
+      const healthy = Number(data.healthy_nodes ?? 0);
+      const total = Number(data.total_nodes ?? backends.length);
+      const totalRouted = Number(data.total_routed ?? 0);
+      const totalActive = backends.reduce((acc, b) => acc + Number(b.active_connections || 0), 0);
+      const totalFailed = backends.reduce((acc, b) => acc + Number(b.failed_connections || 0), 0);
+
+      let rateText = "0.0/s";
+      const nowMs = Date.now();
+      if (state.prevRouted !== null && state.prevTime !== null && nowMs > state.prevTime) {
+        const dt = (nowMs - state.prevTime) / 1000;
+        const delta = Math.max(0, totalRouted - state.prevRouted);
+        rateText = (delta / dt).toFixed(1) + "/s";
+      }
+      state.prevRouted = totalRouted;
+      state.prevTime = nowMs;
+
+      document.getElementById("listenSubtitle").textContent =
+        `${data.listen_addr || "127.0.0.1:26250"} • Algorithm: ${(data.algorithm || "roundrobin").toUpperCase()} • Stats :8088`;
+
+      const quorumBadge = document.getElementById("quorumBadge");
+      quorumBadge.className = "pill " + (healthy === total && total > 0 ? "pill-live" : healthy > 0 ? "pill-warn" : "pill-err");
+      document.getElementById("quorumText").textContent = `${healthy}/${total} Backends Healthy`;
+
+      document.getElementById("kpiAlgo").textContent = (data.algorithm || "roundrobin").toUpperCase();
+      document.getElementById("kpiUptime").textContent = `Uptime: ${formatDuration(data.uptime_seconds)}`;
+
+      document.getElementById("kpiHealthy").textContent = `${healthy} / ${total}`;
+      document.getElementById("kpiNext").textContent = data.next_node_id ? `Next RR target: Node #${data.next_node_id}` : "Next RR target: none";
+
+      document.getElementById("kpiRouted").textContent = totalRouted.toLocaleString();
+      document.getElementById("kpiActiveRate").textContent = `Active: ${totalActive} • Rate: ${rateText}`;
+
+      document.getElementById("kpiFailovers").textContent = String(data.total_failovers ?? 0);
+      document.getElementById("kpiFailedConns").textContent = `Failed backend probes: ${totalFailed}`;
+
+      document.getElementById("lastSyncPill").textContent = "Updated " + new Date().toLocaleTimeString("en-US", { hour12: false });
+
+      // Render Backend Cards
+      const grid = document.getElementById("nodesGrid");
+      grid.innerHTML = "";
+      const sumConns = Math.max(1, backends.reduce((acc, b) => acc + Number(b.total_connections || 0), 0));
+
+      for (const b of backends) {
+        const card = el("div", "node-card" + (b.healthy ? "" : " is-down"));
+
+        const top = el("div", "node-top");
+        const left = el("div");
+        const titleRow = el("div", "node-name");
+        titleRow.appendChild(el("span", "", `${b.name} (#${b.node_id})`));
+        if (data.next_node_id && Number(b.node_id) === Number(data.next_node_id)) {
+          titleRow.appendChild(el("span", "chip chip-next", "Next RR"));
+        }
+        left.appendChild(titleRow);
+        left.appendChild(el("div", "node-addrs mono", `SQL ${b.sql_addr} • Probe ${b.http_addr}`));
+        top.appendChild(left);
+
+        top.appendChild(
+          el("span", "chip " + (b.healthy ? "chip-ok" : "chip-down"), b.healthy ? "HEALTHY" : "UNHEALTHY")
+        );
+        card.appendChild(top);
+
+        const sharePct = Math.round((Number(b.total_connections || 0) / sumConns) * 100);
+        const barWrap = el("div", "bar-wrap");
+        const barMeta = el("div", "bar-meta mono");
+        barMeta.appendChild(el("span", "", "Traffic Share"));
+        barMeta.appendChild(el("span", "", `${sharePct}% (${b.total_connections} conns)`));
+        barWrap.appendChild(barMeta);
+        const track = el("div", "bar-track");
+        const fill = el("div", "bar-fill");
+        fill.style.width = `${Math.max(b.total_connections > 0 ? 4 : 0, sharePct)}%`;
+        if (!b.healthy) fill.style.background = "var(--md-error)";
+        track.appendChild(fill);
+        barWrap.appendChild(track);
+        card.appendChild(barWrap);
+
+        const miniGrid = el("div", "stats-mini-grid");
+        const metrics = [
+          ["Total Routed", Number(b.total_connections || 0).toLocaleString()],
+          ["Active Sockets", String(b.active_connections || 0)],
+          ["Failed Probes", String(b.failed_connections || 0)],
+          ["Sent / Recv", `${formatBytes(b.bytes_sent)} / ${formatBytes(b.bytes_recv)}`],
+        ];
+        for (const [label, val] of metrics) {
+          const box = el("div", "mini-box");
+          box.appendChild(el("div", "mini-label", label));
+          box.appendChild(el("div", "mini-val mono", val));
+          miniGrid.appendChild(box);
+        }
+        card.appendChild(miniGrid);
+
+        card.appendChild(el("div", "node-addrs mono", `Last health check: ${formatAgo(b.last_checked_at)}`));
+        if (b.last_error) {
+          card.appendChild(el("div", "err-box mono", b.last_error));
+        }
+        grid.appendChild(card);
+      }
+
+      // Render Round-Robin Strip
+      const strip = document.getElementById("rrStrip");
+      strip.innerHTML = "";
+      document.getElementById("streamCountPill").textContent = `${routes.length} recent`;
+      if (routes.length === 0) {
+        strip.appendChild(el("span", "", "No connections routed yet — trigger a booking or Stress Test."));
+      } else {
+        strip.appendChild(el("span", "", "Latest RR Order:"));
+        routes.slice(0, 18).forEach((r, idx) => {
+          const nid = Number(r.node_id);
+          const chipClass = nid === 1 ? "rr-1" : nid === 2 ? "rr-2" : "rr-3";
+          strip.appendChild(el("span", `rr-chip ${chipClass}`, `#${r.node_id}`));
+          if (idx < Math.min(routes.length, 18) - 1) {
+            strip.appendChild(el("span", "", "→"));
+          }
+        });
+      }
+
+      // Render Recent Routes Table (Paginated)
+      renderRoutesTable(routes);
+    }
+
+    function renderRoutesTable(routes) {
+      const tbody = document.getElementById("routesBody");
+      const pageRangeEl = document.getElementById("pageRangeText");
+      const controlsEl = document.getElementById("pageControls");
+      tbody.innerHTML = "";
+      controlsEl.innerHTML = "";
+
+      if (routes.length === 0) {
+        pageRangeEl.textContent = "Showing 0 of 0";
+        const tr = el("tr");
+        const td = el("td", "empty", "No routed connections recorded yet.");
+        td.colSpan = 5;
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(routes.length / state.pageSize));
+      if (state.page > totalPages) state.page = totalPages;
+      if (state.page < 1) state.page = 1;
+
+      const startIdx = (state.page - 1) * state.pageSize;
+      const endIdx = Math.min(routes.length, startIdx + state.pageSize);
+      const pageItems = routes.slice(startIdx, endIdx);
+
+      pageRangeEl.textContent = `Showing ${startIdx + 1}–${endIdx} of ${routes.length} (Page ${state.page}/${totalPages})`;
+
+      pageItems.forEach((r, localIdx) => {
+        const globalIdx = startIdx + localIdx;
+        const tr = el("tr");
+        tr.appendChild(el("td", "mono", String(globalIdx + 1)));
+        tr.appendChild(el("td", "mono", formatTimestamp(r.timestamp)));
+
+        const nodeTd = el("td");
+        const nid = Number(r.node_id);
+        const chipClass = nid === 1 ? "rr-1" : nid === 2 ? "rr-2" : "rr-3";
+        nodeTd.appendChild(el("span", `rr-chip mono ${chipClass}`, `Node #${nid}`));
+        tr.appendChild(nodeTd);
+
+        tr.appendChild(el("td", "mono", r.sql_addr || `127.0.0.1:2625${6 + nid}`));
+
+        const actTd = el("td");
+        actTd.appendChild(el("span", "chip chip-ok mono", "TCP FORWARDED"));
+        tr.appendChild(actTd);
+
+        tbody.appendChild(tr);
+      });
+
+      const prevBtn = el("button", "page-btn", "← Prev");
+      prevBtn.type = "button";
+      prevBtn.disabled = state.page <= 1;
+      prevBtn.addEventListener("click", () => {
+        if (state.page > 1) {
+          state.page -= 1;
+          renderRoutesTable(routes);
+        }
+      });
+      controlsEl.appendChild(prevBtn);
+
+      for (let p = 1; p <= totalPages; p += 1) {
+        const pBtn = el("button", "page-btn" + (p === state.page ? " active" : ""), String(p));
+        pBtn.type = "button";
+        pBtn.setAttribute("aria-label", `Page ${p}`);
+        pBtn.addEventListener("click", () => {
+          state.page = p;
+          renderRoutesTable(routes);
+        });
+        controlsEl.appendChild(pBtn);
+      }
+
+      const nextBtn = el("button", "page-btn", "Next →");
+      nextBtn.type = "button";
+      nextBtn.disabled = state.page >= totalPages;
+      nextBtn.addEventListener("click", () => {
+        if (state.page < totalPages) {
+          state.page += 1;
+          renderRoutesTable(routes);
+        }
+      });
+      controlsEl.appendChild(nextBtn);
+    }
+
+    async function fetchStats() {
+      try {
+        const res = await fetch("/stats.json", {
+          headers: { Accept: "application/json" },
+          cache: "no-store",
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        state.lastData = data;
+        render(data);
+      } catch (err) {
+        const quorumBadge = document.getElementById("quorumBadge");
+        quorumBadge.className = "pill pill-err";
+        document.getElementById("quorumText").textContent = "Stats Poll Error";
+      }
+    }
+
+    function startPolling() {
+      if (state.timer) clearInterval(state.timer);
+      state.timer = setInterval(() => {
+        if (state.auto) fetchStats();
+      }, 1500);
+    }
+
+    document.getElementById("autoBtn").addEventListener("click", () => {
+      state.auto = !state.auto;
+      const btn = document.getElementById("autoBtn");
+      btn.textContent = state.auto ? "● Live 1.5s" : "⏸ Paused";
+      btn.className = state.auto ? "btn pill-primary" : "btn";
+      if (state.auto) fetchStats();
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", fetchStats);
+
+    document.getElementById("pageSizeSelect").addEventListener("change", (e) => {
+      state.pageSize = Number(e.target.value) || 8;
+      state.page = 1;
+      if (state.lastData) {
+        renderRoutesTable(Array.isArray(state.lastData.recent_routes) ? state.lastData.recent_routes : []);
+      }
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try {
+        localStorage.setItem("royalpass-theme", next);
+      } catch (e) {}
+    });
+
+    fetchStats();
+    startPolling();
+  </script>
+</body>
+</html>

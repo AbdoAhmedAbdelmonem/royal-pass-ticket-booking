@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Material Design 3 Semantic Color & Elevation Token System
+   Brand Palette: Deep Cobalt Indigo Primary + Electric Cyan Secondary + Warm Coral Tertiary
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+  --md-sys-color-primary: #1a56db;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #dbe6ff;
+  --md-sys-color-on-primary-container: #001849;
+
+  --md-sys-color-secondary: #0e7490;
+  --md-sys-color-on-secondary: #ffffff;
+  --md-sys-color-secondary-container: #cffafe;
+  --md-sys-color-on-secondary-container: #083344;
+
+  --md-sys-color-tertiary: #c2410c;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #ffedd5;
+  --md-sys-color-on-tertiary-container: #431407;
+
+  --md-sys-color-error: #ba1a1a;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: #ffdad6;
+  --md-sys-color-on-error-container: #410002;
+
+  --md-sys-color-success: #15803d;
+  --md-sys-color-on-success: #ffffff;
+  --md-sys-color-success-container: #dcfce7;
+  --md-sys-color-on-success-container: #052e16;
+
+  --md-sys-color-surface: #f8f9fc;
+  --md-sys-color-surface-dim: #e8ecf4;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #f2f4fa;
+  --md-sys-color-surface-container: #ebeef6;
+  --md-sys-color-surface-container-high: #e3e7f1;
+  --md-sys-color-surface-container-highest: #dae0ec;
+
+  --md-sys-color-on-surface: #111827;
+  --md-sys-color-on-surface-variant: #475569;
+  --md-sys-color-outline: #64748b;
+  --md-sys-color-outline-variant: #cbd5e1;
+
+  --md-sys-shape-small: 8px;
+  --md-sys-shape-medium: 12px;
+  --md-sys-shape-large: 16px;
+  --md-sys-shape-extra-large: 28px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --md-sys-color-primary: #8ab4ff;
+  --md-sys-color-on-primary: #00296b;
+  --md-sys-color-primary-container: #0e3d94;
+  --md-sys-color-on-primary-container: #dbe6ff;
+
+  --md-sys-color-secondary: #67e8f9;
+  --md-sys-color-on-secondary: #003642;
+  --md-sys-color-secondary-container: #0e4f63;
+  --md-sys-color-on-secondary-container: #cffafe;
+
+  --md-sys-color-tertiary: #fdba74;
+  --md-sys-color-on-tertiary: #4a1800;
+  --md-sys-color-tertiary-container: #7c2d12;
+  --md-sys-color-on-tertiary-container: #ffedd5;
+
+  --md-sys-color-error: #ffb4ab;
+  --md-sys-color-on-error: #690005;
+  --md-sys-color-error-container: #93000a;
+  --md-sys-color-on-error-container: #ffdad6;
+
+  --md-sys-color-success: #86efac;
+  --md-sys-color-on-success: #052e16;
+  --md-sys-color-success-container: #14532d;
+  --md-sys-color-on-success-container: #dcfce7;
+
+  --md-sys-color-surface: #0c111b;
+  --md-sys-color-surface-dim: #080c14;
+  --md-sys-color-surface-container-lowest: #070b12;
+  --md-sys-color-surface-container-low: #121826;
+  --md-sys-color-surface-container: #171f30;
+  --md-sys-color-surface-container-high: #1e283c;
+  --md-sys-color-surface-container-highest: #27334c;
+
+  --md-sys-color-on-surface: #e8eef9;
+  --md-sys-color-on-surface-variant: #9fb0c9;
+  --md-sys-color-outline: #7c8da6;
+  --md-sys-color-outline-variant: #2b3850;
+}
+
+* {
+  box-sizing: border-box;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-code {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+/* M3 Accessibility: Clear keyboard focus ring */
+:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+/* M3 State Layer helper for interactive surfaces */
+.m3-state-layer {
+  position: relative;
+  overflow: hidden;
+  transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 180ms cubic-bezier(0.2, 0, 0, 1),
+    transform 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.m3-state-layer:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Perforated ticket pass divider */
+.ticket-perforation {
+  position: relative;
+  border-top: 2px dashed var(--md-sys-color-outline-variant);
+}
+
+.ticket-perforation::before,
+.ticket-perforation::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background-color: var(--md-sys-color-surface);
+  border: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.ticket-perforation::before {
+  left: -26px;
+}
+
+.ticket-perforation::after {
+  right: -26px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

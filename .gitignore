@@ -1,0 +1,23 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Node / Next.js
+node_modules/
+web/node_modules/
+web/.next/
+web/out/
+web/*.tsbuildinfo
+web/next-env.d.ts
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Logs & OS artifacts
+*.log
+.DS_Store
+Thumbs.db

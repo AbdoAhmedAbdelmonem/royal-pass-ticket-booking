@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Royal Pass • DDB Mission Control</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+      --md-primary: #1a56db;
+      --md-on-primary: #ffffff;
+      --md-primary-container: #dbe6ff;
+      --md-on-primary-container: #001849;
+      --md-secondary: #0e7490;
+      --md-secondary-container: #cffafe;
+      --md-on-secondary-container: #083344;
+      --md-tertiary: #c2410c;
+      --md-tertiary-container: #ffedd5;
+      --md-on-tertiary-container: #431407;
+      --md-success: #15803d;
+      --md-success-container: #dcfce7;
+      --md-on-success-container: #052e16;
+      --md-error: #ba1a1a;
+      --md-error-container: #ffdad6;
+      --md-on-error-container: #410002;
+      --md-surface: #f7f9fc;
+      --md-surface-low: #eef2f8;
+      --md-surface-container: #e6ebf4;
+      --md-surface-high: #dde3ef;
+      --md-on-surface: #0f172a;
+      --md-on-surface-variant: #475569;
+      --md-outline: #64748b;
+      --md-outline-variant: #cbd5e1;
+      --term-bg: #f8fafc;
+      --term-fg: #0f172a;
+      --term-head-bg: #e6ebf4;
+      --term-clear-bg: #ffffff;
+      --term-clear-fg: #0f172a;
+      --sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --md-primary: #8ab4ff;
+      --md-on-primary: #00296b;
+      --md-primary-container: #0f3b8f;
+      --md-on-primary-container: #dbe6ff;
+      --md-secondary: #67e8f9;
+      --md-secondary-container: #0e4f63;
+      --md-on-secondary-container: #cffafe;
+      --md-tertiary: #fdba74;
+      --md-tertiary-container: #7c2d12;
+      --md-on-tertiary-container: #ffedd5;
+      --md-success: #4ade80;
+      --md-success-container: #14532d;
+      --md-on-success-container: #dcfce7;
+      --md-error: #ffb4ab;
+      --md-error-container: #7f1d1d;
+      --md-on-error-container: #ffdad6;
+      --md-surface: #0a0f18;
+      --md-surface-low: #111826;
+      --md-surface-container: #172033;
+      --md-surface-high: #1e2940;
+      --md-on-surface: #e8eef9;
+      --md-on-surface-variant: #9fb0c9;
+      --md-outline: #7c8da6;
+      --md-outline-variant: #29364f;
+      --term-bg: #070b12;
+      --term-fg: #dbeafe;
+      --term-head-bg: #0d1422;
+      --term-clear-bg: #1e293b;
+      --term-clear-fg: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    *::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    html, body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--md-surface);
+      color: var(--md-on-surface);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono { font-family: var(--mono); }
+
+    :focus-visible {
+      outline: 2px solid var(--md-primary);
+      outline-offset: 2px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--md-surface-low);
+      border-bottom: 1px solid var(--md-outline-variant);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 12px; color: var(--md-on-surface-variant); }
+
+    .master-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button, .btn-link {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid var(--md-outline-variant);
+      background: var(--md-surface-container);
+      color: var(--md-on-surface);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-decoration: none;
+      transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), background-color 180ms ease, border-color 180ms ease;
+    }
+
+    button:hover:not(:disabled), .btn-link:hover {
+      background: var(--md-surface-high);
+      border-color: var(--md-outline);
+    }
+
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    button.primary {
+      background: var(--md-primary);
+      border-color: var(--md-primary);
+      color: var(--md-on-primary);
+    }
+    button.primary:hover:not(:disabled) { filter: brightness(1.06); background: var(--md-primary); }
+
+    button.tonal {
+      background: var(--md-secondary-container);
+      border-color: transparent;
+      color: var(--md-on-secondary-container);
+    }
+
+    button.danger {
+      background: var(--md-error-container);
+      border-color: transparent;
+      color: var(--md-on-error-container);
+    }
+
+    button.warn {
+      background: var(--md-tertiary-container);
+      border-color: transparent;
+      color: var(--md-on-tertiary-container);
+    }
+
+    button.sm, .btn-link.sm {
+      min-height: 36px;
+      padding: 0 12px;
+      font-size: 12px;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 22px 24px 42px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--md-surface-container);
+      border: 1px solid var(--md-outline-variant);
+    }
+
+    .pill.live {
+      background: var(--md-success-container);
+      color: var(--md-on-success-container);
+      border-color: transparent;
+    }
+
+    .pill.down {
+      background: var(--md-error-container);
+      color: var(--md-on-error-container);
+      border-color: transparent;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .pill.live .dot {
+      animation: pulse-dot 1.8s infinite ease-in-out;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .panel {
+      background: var(--md-surface-low);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: 24px;
+      padding: 20px;
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+
+    .panel-sub {
+      font-size: 12.5px;
+      color: var(--md-on-surface-variant);
+      margin: 2px 0 0;
+    }
+
+    /* Animated Topology SVG */
+    .topo-wrap { width: 100%; overflow-x: auto; }
+    .topo-svg { width: 100%; min-width: 720px; height: auto; display: block; }
+    .flow-line { transition: stroke 260ms ease, stroke-dasharray 260ms ease; }
+    .packet-dot { transition: opacity 220ms ease; }
+
+    /* Service Cards Grid */
+    .section-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--md-on-surface-variant);
+      margin: 0 0 10px 4px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .svc-card {
+      background: var(--md-surface-low);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: 22px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 200ms cubic-bezier(0.05, 0.7, 0.1, 1), border-color 200ms ease, background-color 200ms ease;
+    }
+
+    .svc-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--md-outline);
+    }
+
+    .svc-card.is-live {
+      border-color: color-mix(in srgb, var(--md-success) 38%, var(--md-outline-variant));
+    }
+
+    .svc-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .svc-name { font-size: 15px; font-weight: 700; }
+    .svc-role { font-size: 12px; color: var(--md-on-surface-variant); margin-top: 2px; }
+
+    .svc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--md-on-surface-variant);
+    }
+
+    .chip-stat {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--md-surface-container);
+      font-family: var(--mono);
+    }
+
+    .svc-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    /* Tasks & Terminal Split */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 960px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-btn {
+      width: 100%;
+      justify-content: space-between;
+      border-radius: 16px;
+      padding: 10px 14px;
+      min-height: 52px;
+      text-align: left;
+    }
+
+    .terminal-box {
+      background: var(--term-bg);
+      color: var(--term-fg);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 290px;
+    }
+
+    .terminal-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 12px;
+      background: var(--term-head-bg);
+      border-bottom: 1px solid var(--md-outline-variant);
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .term-tab {
+      min-height: 32px;
+      padding: 0 11px;
+      font-size: 11.5px;
+      border-radius: 999px;
+      background: var(--md-surface);
+      border-color: var(--md-outline-variant);
+      color: var(--md-on-surface-variant);
+    }
+
+    .term-tab.active {
+      background: var(--md-primary);
+      border-color: var(--md-primary);
+      color: var(--md-on-primary);
+    }
+
+    .term-clear-btn {
+      min-height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--term-clear-bg);
+      color: var(--term-clear-fg);
+      border-color: var(--md-outline-variant);
+    }
+
+    pre.term-out {
+      margin: 0;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.55;
+      overflow: auto;
+      max-height: 390px;
+      flex: 1;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .gui-out {
+      display: none;
+      padding: 16px;
+      background: var(--md-surface);
+      color: var(--md-on-surface);
+      overflow: auto;
+      max-height: 460px;
+      flex: 1;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .gui-out.show { display: flex; }
+
+    .gui-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+    }
+
+    .gui-kpi {
+      background: var(--md-surface-low);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .gui-kpi-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--md-on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .gui-kpi-val {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .gui-nodes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+
+    .gui-node {
+      background: var(--md-surface-low);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .gui-bar-bg {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--md-surface-container);
+      overflow: hidden;
+    }
+
+    .gui-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--md-primary);
+      transition: width 260ms ease;
+    }
+
+    .gui-table-wrap {
+      border: 1px solid var(--md-outline-variant);
+      border-radius: 14px;
+      overflow-x: auto;
+      background: var(--md-surface-low);
+    }
+
+    .gui-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .gui-table th, .gui-table td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--md-outline-variant);
+      white-space: nowrap;
+    }
+
+    .gui-table th {
+      background: var(--md-surface-container);
+      color: var(--md-on-surface-variant);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .gui-table tr:last-child td { border-bottom: none; }
+
+    .gui-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--mono);
+      background: var(--md-surface-container);
+      border: 1px solid var(--md-outline-variant);
+      margin-right: 4px;
+    }
+
+    .gui-chip.lease {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      border-color: transparent;
+    }
+
+    .gui-trail {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .banner {
+      display: none;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .banner.show { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .banner.ok { background: var(--md-success-container); color: var(--md-on-success-container); }
+    .banner.err { background: var(--md-error-container); color: var(--md-on-error-container); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">MC</div>
+      <div>
+        <div class="brand-title">DDB Mission Control</div>
+        <div class="brand-sub">1-Click CockroachDB Cluster • Load Balancer • Next.js M3 • Stress Suite</div>
+      </div>
+    </div>
+
+    <div class="master-controls">
+      <span id="globalPill" class="pill"><span class="dot"></span><span id="globalText">Connecting...</span></span>
+      <button id="startAllBtn" class="primary">▶ Start Entire Stack</button>
+      <button id="stopAppsBtn" class="tonal">⏹ Stop Apps Only</button>
+      <button id="stopAllBtn" class="danger">⏻ Stop All (incl. Nodes)</button>
+      <button id="themeBtn" aria-label="Toggle Light/Dark Theme">◐ Theme</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="banner" class="banner">
+      <span id="bannerText"></span>
+      <button class="sm" onclick="hideBanner()">Dismiss</button>
+    </div>
+
+    <!-- Live Animated Motion Graphics Pipeline -->
+    <section class="panel" aria-label="Live Distributed System Pipeline">
+      <div class="panel-head">
+        <div>
+          <h1 class="panel-title">Live Distributed Topology &amp; Traffic Flow</h1>
+          <p class="panel-sub">Toggle any node or service below and watch traffic &amp; Raft quorum respond in real time.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn-link sm" href="http://127.0.0.1:3000" target="_blank">Open Next.js App (:3000) ↗</a>
+          <a class="btn-link sm" href="http://127.0.0.1:3000/cluster" target="_blank">Cluster Lab ↗</a>
+          <a class="btn-link sm" href="http://127.0.0.1:5050" target="_blank">SQL Dashboard (:5050) ↗</a>
+        </div>
+      </div>
+
+      <div class="topo-wrap">
+        <svg id="topoSvg" class="topo-svg" viewBox="0 0 940 280" role="img" aria-label="Interactive system architecture diagram">
+          <defs>
+            <path id="p-next-lb" d="M 210 60 C 285 60, 285 140, 360 140" />
+            <path id="p-api-lb" d="M 210 140 L 360 140" />
+            <path id="p-dash-lb" d="M 210 220 C 285 220, 285 140, 360 140" />
+            <path id="p-lb-n1" d="M 520 140 C 585 140, 585 55, 650 55" />
+            <path id="p-lb-n2" d="M 520 140 L 650 140" />
+            <path id="p-lb-n3" d="M 520 140 C 585 140, 585 225, 650 225" />
+          </defs>
+
+          <!-- Connections -->
+          <use id="line-next-lb" href="#p-next-lb" class="flow-line" fill="none" stroke="var(--md-outline-variant)" stroke-width="2.5" />
+          <use id="line-api-lb" href="#p-api-lb" class="flow-line" fill="none" stroke="var(--md-outline-variant)" stroke-width="2.5" />
+          <use id="line-dash-lb" href="#p-dash-lb" class="flow-line" fill="none" stroke="var(--md-outline-variant)" stroke-width="2.5" />
+          <use id="line-lb-n1" href="#p-lb-n1" class="flow-line" fill="none" stroke="var(--md-outline-variant)" stroke-width="2.5" />
+          <use id="line-lb-n2" href="#p-lb-n2" class="flow-line" fill="none" stroke="var(--md-outline-variant)" stroke-width="2.5" />
+          <use id="line-lb-n3" href="#p-lb-n3" class="flow-line" fill="none" stroke="var(--md-outline-variant)" stroke-width="2.5" />
+
+          <!-- Animated Motion Packets -->
+          <circle id="pkt-next-lb" class="packet-dot" r="5" fill="var(--md-primary)" opacity="0">
+            <animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#p-next-lb" /></animateMotion>
+          </circle>
+          <circle id="pkt-api-lb" class="packet-dot" r="4.5" fill="var(--md-secondary)" opacity="0">
+            <animateMotion dur="1.8s" repeatCount="indefinite" begin="0.3s"><mpath href="#p-api-lb" /></animateMotion>
+          </circle>
+          <circle id="pkt-dash-lb" class="packet-dot" r="4.5" fill="var(--md-tertiary)" opacity="0">
+            <animateMotion dur="1.7s" repeatCount="indefinite" begin="0.6s"><mpath href="#p-dash-lb" /></animateMotion>
+          </circle>
+          <circle id="pkt-lb-n1" class="packet-dot" r="5" fill="var(--md-success)" opacity="0">
+            <animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#p-lb-n1" /></animateMotion>
+          </circle>
+          <circle id="pkt-lb-n2" class="packet-dot" r="5" fill="var(--md-success)" opacity="0">
+            <animateMotion dur="1.4s" repeatCount="indefinite" begin="0.45s"><mpath href="#p-lb-n2" /></animateMotion>
+          </circle>
+          <circle id="pkt-lb-n3" class="packet-dot" r="5" fill="var(--md-success)" opacity="0">
+            <animateMotion dur="1.4s" repeatCount="indefinite" begin="0.9s"><mpath href="#p-lb-n3" /></animateMotion>
+          </circle>
+
+          <!-- Raft Mesh Arcs -->
+          <path id="raft-12" d="M 855 60 C 905 85, 905 110, 855 135" fill="none" stroke="var(--md-outline)" stroke-width="1.6" stroke-dasharray="4 4" />
+          <path id="raft-23" d="M 855 145 C 905 170, 905 195, 855 220" fill="none" stroke="var(--md-outline)" stroke-width="1.6" stroke-dasharray="4 4" />
+          <text x="908" y="140" text-anchor="middle" fill="var(--md-on-surface-variant)" font-size="10" font-weight="700" transform="rotate(90 908 140)">RAFT 3x</text>
+
+          <!-- Left Column: Apps -->
+          <g transform="translate(20, 28)">
+            <rect id="box-nextjs" width="190" height="64" rx="16" fill="var(--md-surface-container)" stroke="var(--md-outline-variant)" stroke-width="1.8" />
+            <text x="16" y="28" fill="var(--md-on-surface)" font-size="13" font-weight="700">Next.js M3 App</text>
+            <text id="sub-nextjs" x="16" y="47" fill="var(--md-on-surface-variant)" font-size="11" class="mono">:3000 • Checking...</text>
+          </g>
+          <g transform="translate(20, 108)">
+            <rect id="box-backend" width="190" height="64" rx="16" fill="var(--md-surface-container)" stroke="var(--md-outline-variant)" stroke-width="1.8" />
+            <text x="16" y="28" fill="var(--md-on-surface)" font-size="13" font-weight="700">Python psycopg3 API</text>
+            <text id="sub-backend" x="16" y="47" fill="var(--md-on-surface-variant)" font-size="11" class="mono">:8090 • Checking...</text>
+          </g>
+          <g transform="translate(20, 188)">
+            <rect id="box-dashboard" width="190" height="64" rx="16" fill="var(--md-surface-container)" stroke="var(--md-outline-variant)" stroke-width="1.8" />
+            <text x="16" y="28" fill="var(--md-on-surface)" font-size="13" font-weight="700">SQL Dashboard GUI</text>
+            <text id="sub-dashboard" x="16" y="47" fill="var(--md-on-surface-variant)" font-size="11" class="mono">:5050 • Checking...</text>
+          </g>
+
+          <!-- Center: Load Balancer -->
+          <g transform="translate(360, 86)">
+            <rect id="box-loadbalancer" width="160" height="108" rx="20" fill="var(--md-primary-container)" stroke="var(--md-primary)" stroke-width="2" />
+            <text x="16" y="34" fill="var(--md-on-primary-container)" font-size="14" font-weight="800">Load Balancer</text>
+            <text x="16" y="54" fill="var(--md-on-primary-container)" font-size="11.5" class="mono">127.0.0.1:26250</text>
+            <text id="sub-loadbalancer" x="16" y="76" fill="var(--md-on-primary-container)" font-size="11" font-weight="600">Round-Robin</text>
+            <text id="lb-routed-svg" x="16" y="94" fill="var(--md-on-primary-container)" font-size="10.5" class="mono">0 routed</text>
+          </g>
+
+          <!-- Right Column: 3 CockroachDB Nodes -->
+          <g transform="translate(650, 22)">
+            <rect id="box-node1" width="205" height="66" rx="16" fill="var(--md-surface-container)" stroke="var(--md-outline-variant)" stroke-width="1.8" />
+            <text x="16" y="28" fill="var(--md-on-surface)" font-size="13" font-weight="700">CockroachDB Node 1</text>
+            <text id="sub-node1" x="16" y="47" fill="var(--md-on-surface-variant)" font-size="11" class="mono">:26257 • Checking...</text>
+          </g>
+          <g transform="translate(650, 107)">
+            <rect id="box-node2" width="205" height="66" rx="16" fill="var(--md-surface-container)" stroke="var(--md-outline-variant)" stroke-width="1.8" />
+            <text x="16" y="28" fill="var(--md-on-surface)" font-size="13" font-weight="700">CockroachDB Node 2</text>
+            <text id="sub-node2" x="16" y="47" fill="var(--md-on-surface-variant)" font-size="11" class="mono">:26258 • Checking...</text>
+          </g>
+          <g transform="translate(650, 192)">
+            <rect id="box-node3" width="205" height="66" rx="16" fill="var(--md-surface-container)" stroke="var(--md-outline-variant)" stroke-width="1.8" />
+            <text x="16" y="28" fill="var(--md-on-surface)" font-size="13" font-weight="700">CockroachDB Node 3</text>
+            <text id="sub-node3" x="16" y="47" fill="var(--md-on-surface-variant)" font-size="11" class="mono">:26259 • Checking...</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Group 1: Cluster & Load Balancer -->
+    <section>
+      <h2 class="section-label">Distributed Database Cluster &amp; Load Balancer</h2>
+      <div id="clusterGrid" class="grid-4"></div>
+    </section>
+
+    <!-- Group 2: Application Stack -->
+    <section>
+      <h2 class="section-label">Application Services &amp; Dashboards</h2>
+      <div id="appsGrid" class="grid-4"></div>
+    </section>
+
+    <!-- Project Runners & Live Log Console -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">1-Click Project Actions, Stress Suite &amp; Live Logs</h2>
+          <p class="panel-sub">Execute migrations, concurrency benchmarks, failover proofs, or inspect live process output.</p>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="task-list">
+          <button class="task-btn tonal" onclick="runTask('migrate')">
+            <span><strong>1. Migrate &amp; Seed Schema</strong><br /><span style="font-size:11px;opacity:0.8;">Hardens constraints &amp; seeds 4 events</span></span>
+            <span>Run →</span>
+          </button>
+          <button class="task-btn primary" onclick="runTask('load_test')">
+            <span><strong>2. Run Load &amp; Contention Tests</strong><br /><span style="font-size:11px;opacity:0.9;">12-thread inserts, 25-worker race, 10x idempotency</span></span>
+            <span>Run →</span>
+          </button>
+          <button class="task-btn" onclick="runTask('failover_test')">
+            <span><strong>3. Run Endpoint Failover Test</strong><br /><span style="font-size:11px;opacity:0.8;">Tests recovery across unreachable ports</span></span>
+            <span>Run →</span>
+          </button>
+          <button class="task-btn warn" id="chaosMacroBtn" onclick="runChaosMacro()">
+            <span><strong>⚡ 4. Live Node-2 Chaos Demo</strong><br /><span style="font-size:11px;opacity:0.9;">Stops Node 2 → verifies LB &amp; quorum → restarts Node 2</span></span>
+            <span>Execute →</span>
+          </button>
+          <button class="task-btn" onclick="runTask('cli_cluster')">
+            <span><strong>5. Inspect CLI Cluster GUI</strong><br /><span style="font-size:11px;opacity:0.8;">Visualizes backend/cli.py cluster telemetry</span></span>
+            <span>Inspect →</span>
+          </button>
+          <button class="task-btn" onclick="runTask('build_web')">
+            <span><strong>6. Rebuild Next.js App</strong><br /><span style="font-size:11px;opacity:0.8;">npm run build inside web/</span></span>
+            <span>Run →</span>
+          </button>
+        </div>
+
+        <div class="terminal-box">
+          <div class="terminal-tabs">
+            <div id="termTabs" class="tab-row"></div>
+            <button class="sm term-clear-btn" onclick="clearTaskLogs()">Clear</button>
+          </div>
+          <div id="clusterGuiOut" class="gui-out"></div>
+          <pre id="termOut" class="term-out">Ready. Click any service button or project task to see live output.</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const FALLBACK_BASE = "http://127.0.0.1:4000";
+    let apiBase = null;
+    let latestState = null;
+    let activeLogTab = "tasks";
+    let busyAction = false;
+    let lastClusterCli = null;
+
+    const el = (id) => document.getElementById(id);
+
+    function esc(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showBanner(msg, type = "ok") {
+      el("banner").className = `banner show ${type}`;
+      el("bannerText").textContent = msg;
+    }
+
+    function hideBanner() {
+      el("banner").className = "banner";
+    }
+
+    async function resolveApiBase() {
+      if (apiBase !== null) return apiBase;
+      if (window.location.port === "4000") {
+        apiBase = "";
+        return apiBase;
+      }
+      if (window.location.protocol.startsWith("http")) {
+        try {
+          const r = await fetch("/api/health", { cache: "no-store" });
+          const txt = await r.text();
+          const j = txt ? JSON.parse(txt) : null;
+          if (r.ok && j && j.service === "ddb-control-center") {
+            apiBase = "";
+            return apiBase;
+          }
+        } catch (_) {}
+      }
+      apiBase = FALLBACK_BASE;
+      return apiBase;
+    }
+
+    async function apiCall(path, method = "GET", body = null) {
+      const base = await resolveApiBase();
+      const opts = { method, headers: {} };
+      if (body !== null) {
+        opts.headers["Content-Type"] = "application/json";
+        opts.body = JSON.stringify(body);
+      }
+      const res = await fetch(`${base}${path}`, opts);
+      const raw = await res.text();
+      let data = null;
+      if (raw) {
+        try {
+          data = JSON.parse(raw);
+        } catch (_) {
+          throw new Error(`Invalid response from ${base}${path} (HTTP ${res.status})`);
+        }
+      }
+      if (!data || !res.ok) {
+        throw new Error((data && data.error) || `Request failed (HTTP ${res.status})`);
+      }
+      return data;
+    }
+
+    function updateTopologySvg(state) {
+      const byId = new Map(state.services.map((s) => [s.id, s]));
+      const lb = byId.get("loadbalancer");
+      const lbUp = Boolean(lb && lb.running);
+
+      const nodeMap = {
+        nextjs: "Next.js M3 App",
+        backend: "Python API",
+        dashboard: "SQL Dashboard",
+        node1: "Node 1",
+        node2: "Node 2",
+        node3: "Node 3",
+      };
+
+      for (const sid of ["nextjs", "backend", "dashboard", "node1", "node2", "node3"]) {
+        const svc = byId.get(sid);
+        const box = el(`box-${sid}`);
+        const sub = el(`sub-${sid}`);
+        if (!box || !sub || !svc) continue;
+        const up = svc.running;
+        box.setAttribute("stroke", up ? "var(--md-success)" : "var(--md-outline-variant)");
+        box.setAttribute("fill", up ? "var(--md-surface-container)" : "var(--md-surface-low)");
+        const lbNode = (state.load_balancer?.backends || []).find((b) => `node${b.node_id}` === sid);
+        const connTxt = lbNode ? ` • ${lbNode.total_connections} conns` : "";
+        sub.textContent = `:${svc.port} • ${up ? "LIVE" : "STOPPED"}${connTxt}`;
+      }
+
+      const lbBox = el("box-loadbalancer");
+      const lbSub = el("sub-loadbalancer");
+      const lbRouted = el("lb-routed-svg");
+      if (lbBox && lbSub && lbRouted) {
+        lbBox.setAttribute("fill", lbUp ? "var(--md-primary-container)" : "var(--md-error-container)");
+        lbBox.setAttribute("stroke", lbUp ? "var(--md-primary)" : "var(--md-error)");
+        lbSub.textContent = lbUp ? "Round-Robin Active" : "Stopped";
+        lbRouted.textContent = `${state.load_balancer?.total_routed ?? 0} routed`;
+      }
+
+      const setLink = (lineId, pktId, active) => {
+        const line = el(lineId);
+        const pkt = el(pktId);
+        if (line) {
+          line.setAttribute("stroke", active ? "var(--md-success)" : "var(--md-error)");
+          line.setAttribute("stroke-dasharray", active ? "none" : "6 6");
+        }
+        if (pkt) {
+          pkt.setAttribute("opacity", active ? "1" : "0");
+        }
+      };
+
+      setLink("line-next-lb", "pkt-next-lb", Boolean(byId.get("nextjs")?.running && lbUp));
+      setLink("line-api-lb", "pkt-api-lb", Boolean(byId.get("backend")?.running && lbUp));
+      setLink("line-dash-lb", "pkt-dash-lb", Boolean(byId.get("dashboard")?.running && lbUp));
+      setLink("line-lb-n1", "pkt-lb-n1", Boolean(lbUp && byId.get("node1")?.running));
+      setLink("line-lb-n2", "pkt-lb-n2", Boolean(lbUp && byId.get("node2")?.running));
+      setLink("line-lb-n3", "pkt-lb-n3", Boolean(lbUp && byId.get("node3")?.running));
+    }
+
+    function renderServiceCards(state) {
+      const clusterEl = el("clusterGrid");
+      const appsEl = el("appsGrid");
+      const lbMap = new Map((state.load_balancer?.backends || []).map((b) => [`node${b.node_id}`, b]));
+
+      const renderCard = (svc) => {
+        const lbNode = lbMap.get(svc.id);
+        const links = [];
+        if (svc.running && svc.open_url) {
+          links.push(`<a class="btn-link sm" href="${esc(svc.open_url)}" target="_blank">Open ↗</a>`);
+        }
+        if (svc.running && svc.secondary_urls) {
+          for (const sec of svc.secondary_urls) {
+            links.push(`<a class="btn-link sm" href="${esc(sec.url)}" target="_blank">${esc(sec.label)} ↗</a>`);
+          }
+        }
+
+        return `
+          <article class="svc-card ${svc.running ? "is-live" : ""}">
+            <div class="svc-top">
+              <div>
+                <div class="svc-name">${esc(svc.name)}</div>
+                <div class="svc-role">${esc(svc.role)}</div>
+              </div>
+              <span class="pill ${svc.running ? "live" : "down"}">
+                <span class="dot"></span>
+                <span>${svc.running ? "LIVE" : "STOPPED"}</span>
+              </span>
+            </div>
+
+            <div class="svc-meta">
+              <span class="chip-stat">port :${svc.port}</span>
+              ${svc.pid ? `<span class="chip-stat">pid ${svc.pid}</span>` : ""}
+              ${svc.running ? `<span class="chip-stat">${svc.managed ? "managed" : "external"}</span>` : ""}
+              ${lbNode ? `<span class="chip-stat">${lbNode.total_connections} LB conns</span>` : ""}
+            </div>
+
+            <div class="svc-actions">
+              ${
+                svc.running
+                  ? `<button class="sm danger" onclick="svcAction('${svc.id}', 'stop')">⏹ Stop</button>
+                     <button class="sm" onclick="svcAction('${svc.id}', 'restart')">↻ Restart</button>`
+                  : `<button class="sm primary" onclick="svcAction('${svc.id}', 'start')">▶ Start</button>`
+              }
+              <button class="sm" onclick="selectLogTab('${svc.id}')">Logs</button>
+              ${links.join("")}
+            </div>
+          </article>`;
+      };
+
+      clusterEl.innerHTML = state.services.filter((s) => s.group === "cluster").map(renderCard).join("");
+      appsEl.innerHTML = state.services.filter((s) => s.group === "apps").map(renderCard).join("");
+    }
+
+    function formatBytes(bytes) {
+      const b = Number(bytes || 0);
+      if (b < 1024) return `${b} B`;
+      if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+      return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function renderClusterGui(payload) {
+      const gui = el("clusterGuiOut");
+      if (!payload || !payload.data) {
+        gui.innerHTML = `
+          <div style="text-align:center; padding: 28px 16px;">
+            <div style="font-weight:700; font-size:14px; margin-bottom:6px;">Cluster Inspector GUI</div>
+            <div style="font-size:12px; color:var(--md-on-surface-variant); margin-bottom:14px;">
+              Click <strong>5. Inspect CLI Cluster GUI</strong> (or the button below) to visualize nodes, Raft ranges, and load balancer routing.
+            </div>
+            <button class="primary sm" onclick="runTask('cli_cluster')">Fetch Live Cluster GUI</button>
+          </div>`;
+        return;
+      }
+
+      const d = payload.data;
+      const meta = payload.meta || {};
+      const lb = d.load_balancer || null;
+      const backendsByNode = new Map((lb?.backends || []).map((b) => [Number(b.node_id), b]));
+      const maxConn = Math.max(1, ...(lb?.backends || []).map((b) => Number(b.total_connections || 0)));
+
+      const nodesHtml = (d.nodes || []).map((n) => {
+        const b = backendsByNode.get(Number(n.node_id));
+        const conns = b ? Number(b.total_connections || 0) : 0;
+        const pct = Math.round((conns / maxConn) * 100);
+        const live = Boolean(n.is_live);
+        return `
+          <div class="gui-node">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <strong style="font-size:13px;">Node #${esc(n.node_id)}</strong>
+              <span class="pill ${live ? "live" : "down"}" style="padding:3px 9px;font-size:11px;">
+                <span class="dot"></span><span>${live ? "LIVE" : "OFFLINE"}</span>
+              </span>
+            </div>
+            <div class="mono" style="font-size:11px;color:var(--md-on-surface-variant);">
+              ${esc(n.sql_address || n.address)} • ${esc(n.build_tag || "v23.1.0")}
+            </div>
+            ${b ? `
+              <div style="margin-top:4px;">
+                <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;">
+                  <span>LB Connections</span>
+                  <span class="mono" style="font-weight:700;">${conns} (Sent ${formatBytes(b.bytes_sent)} / Recv ${formatBytes(b.bytes_recv)})</span>
+                </div>
+                <div class="gui-bar-bg"><div class="gui-bar-fill" style="width:${pct}%"></div></div>
+              </div>` : ""}
+          </div>`;
+      }).join("");
+
+      const rangesRows = (d.ranges || []).map((r) => {
+        const replicas = (r.replicas || []).map((id) => `<span class="gui-chip">N${esc(id)}</span>`).join("");
+        const voters = (r.voting_replicas || []).map((id) => `<span class="gui-chip">N${esc(id)}</span>`).join("");
+        return `
+          <tr>
+            <td class="mono" style="font-weight:700;">${esc(r.table_name)}</td>
+            <td class="mono">#${esc(r.range_id)}</td>
+            <td><span class="gui-chip lease">Node #${esc(r.lease_holder)}</span></td>
+            <td>${replicas}</td>
+            <td>${voters}</td>
+          </tr>`;
+      }).join("");
+
+      const trailHtml = (lb?.recent_routes || []).slice(0, 12).map((rt) =>
+        `<span class="gui-chip">Node #${esc(rt.node_id)}</span>`
+      ).join("");
+
+      gui.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div>
+            <strong style="font-size:13.5px;">CLI Cluster Telemetry (Visual View)</strong>
+            <div style="font-size:11.5px;color:var(--md-on-surface-variant);">Parsed live from <span class="mono">backend/cli.py cluster</span></div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="sm tonal" onclick="runTask('cli_cluster')">↻ Refresh Snapshot</button>
+            <button class="sm" onclick="selectLogTab('tasks')">View Raw JSON</button>
+          </div>
+        </div>
+
+        <div class="gui-kpis">
+          <div class="gui-kpi">
+            <div class="gui-kpi-label">Gateway Node</div>
+            <div class="gui-kpi-val">Node #${esc(meta.serving_node ?? "?")}</div>
+          </div>
+          <div class="gui-kpi">
+            <div class="gui-kpi-label">Query Latency</div>
+            <div class="gui-kpi-val">${esc(meta.duration_ms ?? 0)} ms</div>
+          </div>
+          <div class="gui-kpi">
+            <div class="gui-kpi-label">Retries / Failovers</div>
+            <div class="gui-kpi-val">${esc(meta.retries ?? 0)} / ${esc(meta.failovers ?? 0)}</div>
+          </div>
+          <div class="gui-kpi">
+            <div class="gui-kpi-label">LB Total Routed</div>
+            <div class="gui-kpi-val">${esc(lb ? lb.total_routed : "Direct")}</div>
+          </div>
+        </div>
+
+        <div class="gui-nodes">${nodesHtml}</div>
+
+        <div>
+          <div class="gui-kpi-label" style="margin-bottom:6px;">Raft Table Replicas &amp; Lease Holders</div>
+          <div class="gui-table-wrap">
+            <table class="gui-table">
+              <thead>
+                <tr>
+                  <th>Table</th>
+                  <th>Range</th>
+                  <th>Lease Holder</th>
+                  <th>Replicas (3x)</th>
+                  <th>Voting Quorum</th>
+                </tr>
+              </thead>
+              <tbody>${rangesRows}</tbody>
+            </table>
+          </div>
+        </div>
+
+        ${trailHtml ? `
+          <div>
+            <div class="gui-kpi-label" style="margin-bottom:6px;">Recent Load Balancer Round-Robin Trail (Latest First)</div>
+            <div class="gui-trail">${trailHtml}</div>
+          </div>` : ""}
+      `;
+    }
+
+    function renderTerminal(state) {
+      const tabs = [
+        { id: "cluster_gui", label: "Cluster GUI" },
+        { id: "tasks", label: "Task Runner" },
+      ].concat(
+        state.services.map((s) => ({ id: s.id, label: s.name.replace("CockroachDB ", "") }))
+      );
+      el("termTabs").innerHTML = tabs
+        .map(
+          (t) =>
+            `<button class="term-tab ${activeLogTab === t.id ? "active" : ""}" onclick="selectLogTab('${t.id}')">${esc(t.label)}</button>`
+        )
+        .join("");
+
+      const box = el("termOut");
+      const gui = el("clusterGuiOut");
+
+      if (activeLogTab === "cluster_gui") {
+        box.style.display = "none";
+        gui.classList.add("show");
+        renderClusterGui(lastClusterCli);
+        return;
+      }
+
+      gui.classList.remove("show");
+      box.style.display = "block";
+
+      if (activeLogTab === "tasks") {
+        box.textContent = state.task_logs.length
+          ? state.task_logs.join("\n")
+          : "Ready. Click any task on the left or start/stop services to inspect live output.";
+      } else {
+        const svc = state.services.find((s) => s.id === activeLogTab);
+        box.textContent =
+          svc && svc.logs.length
+            ? svc.logs.join("\n")
+            : `No buffered stdout yet for ${svc ? svc.name : activeLogTab}. (Externally started processes keep logs in their original terminal; click Restart to capture logs here.)`;
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderAll(state) {
+      latestState = state;
+      const liveTotal = state.services.filter((s) => s.running).length;
+      const nodesLive = state.services.filter((s) => s.id.startsWith("node") && s.running).length;
+      const pill = el("globalPill");
+      pill.className = `pill ${nodesLive >= 2 ? "live" : "down"}`;
+      el("globalText").textContent = `${liveTotal}/${state.services.length} Services Up • Quorum ${nodesLive}/3`;
+
+      updateTopologySvg(state);
+      renderServiceCards(state);
+      renderTerminal(state);
+    }
+
+    async function refreshStatus() {
+      try {
+        const state = await apiCall("/api/status");
+        renderAll(state);
+      } catch (err) {
+        el("globalPill").className = "pill down";
+        el("globalText").textContent = "Control Server Offline";
+        showBanner(
+          `Cannot reach Control Center backend (${err.message}). Run Launch-Control-Center.bat or .\\.venv\\Scripts\\python.exe control_center.py`,
+          "err"
+        );
+      }
+    }
+
+    window.selectLogTab = function (id) {
+      activeLogTab = id;
+      if (latestState) renderTerminal(latestState);
+    };
+
+    window.svcAction = async function (id, action) {
+      hideBanner();
+      try {
+        await apiCall(`/api/service/${id}/${action}`, "POST", {});
+        activeLogTab = id;
+        await refreshStatus();
+        showBanner(`Executed "${action}" on ${id}.`, "ok");
+      } catch (err) {
+        showBanner(`${action} ${id} failed: ${err.message}`, "err");
+      }
+    };
+
+    window.runTask = async function (task) {
+      if (busyAction) return;
+      busyAction = true;
+      hideBanner();
+      activeLogTab = "tasks";
+      if (latestState) renderTerminal(latestState);
+      el("termOut").textContent = `Running task "${task}"... please wait.`;
+      try {
+        const res = await apiCall("/api/task/run", "POST", { task });
+        if (task === "cli_cluster" && res.ok && res.output) {
+          try {
+            lastClusterCli = JSON.parse(res.output);
+            activeLogTab = "cluster_gui";
+          } catch (_) {}
+        }
+        await refreshStatus();
+        showBanner(
+          `${res.label}: ${res.ok ? "PASSED" : "FAILED"} (${res.duration_ms} ms)`,
+          res.ok ? "ok" : "err"
+        );
+      } catch (err) {
+        showBanner(`Task error: ${err.message}`, "err");
+      } finally {
+        busyAction = false;
+      }
+    };
+
+    window.runChaosMacro = async function () {
+      if (busyAction) return;
+      busyAction = true;
+      hideBanner();
+      activeLogTab = "tasks";
+      const btn = el("chaosMacroBtn");
+      btn.disabled = true;
+      try {
+        el("termOut").textContent = "⚡ Step 1/4: Stopping CockroachDB Node 2 (:26258)...";
+        await apiCall("/api/service/node2/stop", "POST", {});
+        await refreshStatus();
+
+        el("termOut").textContent += "\n⚡ Step 2/4: Verifying cluster survives on 2/3 quorum via Load Balancer...";
+        const res = await apiCall("/api/task/run", "POST", { task: "cli_cluster" });
+        await refreshStatus();
+
+        el("termOut").textContent += "\n⚡ Step 3/4: Restarting CockroachDB Node 2 (:26258) so it rejoins Raft...";
+        await apiCall("/api/service/node2/start", "POST", {});
+        await new Promise((r) => setTimeout(r, 1500));
+        await refreshStatus();
+
+        showBanner(
+          res.ok
+            ? "Chaos Demo complete: Cluster survived Node 2 outage and healed back to 3/3!"
+            : "Chaos Demo finished with warnings — inspect terminal.",
+          res.ok ? "ok" : "err"
+        );
+      } catch (err) {
+        showBanner(`Chaos Demo error: ${err.message}`, "err");
+      } finally {
+        btn.disabled = false;
+        busyAction = false;
+      }
+    };
+
+    window.clearTaskLogs = async function () {
+      await apiCall("/api/logs/clear", "POST", {});
+      await refreshStatus();
+    };
+
+    el("startAllBtn").addEventListener("click", async () => {
+      hideBanner();
+      el("startAllBtn").disabled = true;
+      el("startAllBtn").textContent = "Starting Stack...";
+      try {
+        const state = await apiCall("/api/stack/start-all", "POST", {});
+        renderAll(state);
+        showBanner("Entire Distributed Ticket Booking stack started!", "ok");
+      } catch (err) {
+        showBanner(`Start All failed: ${err.message}`, "err");
+      } finally {
+        el("startAllBtn").disabled = false;
+        el("startAllBtn").textContent = "▶ Start Entire Stack";
+      }
+    });
+
+    el("stopAppsBtn").addEventListener("click", async () => {
+      hideBanner();
+      try {
+        const state = await apiCall("/api/stack/stop-all", "POST", { includeNodes: false });
+        renderAll(state);
+        showBanner("Stopped app services & Load Balancer (3 CockroachDB nodes kept running).", "ok");
+      } catch (err) {
+        showBanner(`Stop Apps failed: ${err.message}`, "err");
+      }
+    });
+
+    el("stopAllBtn").addEventListener("click", async () => {
+      hideBanner();
+      try {
+        const state = await apiCall("/api/stack/stop-all", "POST", { includeNodes: true });
+        renderAll(state);
+        showBanner("All services and CockroachDB nodes stopped.", "ok");
+      } catch (err) {
+        showBanner(`Stop All failed: ${err.message}`, "err");
+      }
+    });
+
+    el("themeBtn").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("mc-theme", next); } catch (_) {}
+    });
+
+    try {
+      const saved = localStorage.getItem("mc-theme");
+      if (saved) document.documentElement.setAttribute("data-theme", saved);
+    } catch (_) {}
+
+    refreshStatus();
+    setInterval(() => {
+      if (!busyAction) refreshStatus();
+    }, 3000);
+  </script>
+</body>
+</html>

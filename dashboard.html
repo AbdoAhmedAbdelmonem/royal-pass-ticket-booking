@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Royal Pass • PostgreSQL / CockroachDB Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+      --md-primary: #1a56db;
+      --md-on-primary: #ffffff;
+      --md-primary-container: #dbe6ff;
+      --md-on-primary-container: #001849;
+      --md-secondary: #0e7490;
+      --md-secondary-container: #cffafe;
+      --md-on-secondary-container: #083344;
+      --md-tertiary: #c2410c;
+      --md-tertiary-container: #ffedd5;
+      --md-on-tertiary-container: #431407;
+      --md-success: #15803d;
+      --md-success-container: #dcfce7;
+      --md-on-success-container: #052e16;
+      --md-error: #ba1a1a;
+      --md-error-container: #ffdad6;
+      --md-on-error-container: #410002;
+      --md-surface: #f7f9fc;
+      --md-surface-low: #eef2f8;
+      --md-surface-container: #e6ebf4;
+      --md-surface-high: #dde3ef;
+      --md-on-surface: #0f172a;
+      --md-on-surface-variant: #475569;
+      --md-outline: #64748b;
+      --md-outline-variant: #cbd5e1;
+      --sql-kw: #1d4ed8;
+      --sql-type: #b45309;
+      --sql-str: #15803d;
+      --sql-num: #be123c;
+      --sql-fn: #0e7490;
+      --sql-op: #7e22ce;
+      --sql-cm: #64748b;
+      --sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --md-primary: #8ab4ff;
+      --md-on-primary: #00296b;
+      --md-primary-container: #0f3b8f;
+      --md-on-primary-container: #dbe6ff;
+      --md-secondary: #67e8f9;
+      --md-secondary-container: #0e4f63;
+      --md-on-secondary-container: #cffafe;
+      --md-tertiary: #fdba74;
+      --md-tertiary-container: #7c2d12;
+      --md-on-tertiary-container: #ffedd5;
+      --md-success: #4ade80;
+      --md-success-container: #14532d;
+      --md-on-success-container: #dcfce7;
+      --md-error: #ffb4ab;
+      --md-error-container: #7f1d1d;
+      --md-on-error-container: #ffdad6;
+      --md-surface: #0a0f18;
+      --md-surface-low: #111826;
+      --md-surface-container: #172033;
+      --md-surface-high: #1e2940;
+      --md-on-surface: #e8eef9;
+      --md-on-surface-variant: #9fb0c9;
+      --md-outline: #7c8da6;
+      --md-outline-variant: #29364f;
+      --sql-kw: #60a5fa;
+      --sql-type: #fbbf24;
+      --sql-str: #4ade80;
+      --sql-num: #fb7185;
+      --sql-fn: #22d3ee;
+      --sql-op: #c084fc;
+      --sql-cm: #7c8da6;
+    }
+
+    * {
+      box-sizing: border-box;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    *::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    html, body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--md-surface);
+      color: var(--md-on-surface);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono { font-family: var(--mono); }
+    .null-val { color: var(--md-on-surface-variant); font-style: italic; }
+
+    :focus-visible {
+      outline: 2px solid var(--md-primary);
+      outline-offset: 2px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--md-surface-low);
+      border-bottom: 1px solid var(--md-outline-variant);
+      padding: 12px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      white-space: nowrap;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      shrink: 0;
+    }
+
+    .brand-title { font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 11.5px; color: var(--md-on-surface-variant); }
+
+    .dsn-bar {
+      flex: 1 1 420px;
+      min-width: 280px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dsn-input {
+      flex: 1;
+      min-width: 260px;
+      min-height: 44px;
+      background: var(--md-surface);
+      color: var(--md-on-surface);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: 999px;
+      padding: 0 16px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+
+    .dsn-input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--md-primary);
+    }
+
+    .node-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button, .btn-link {
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      min-height: 44px;
+      padding: 0 15px;
+      border-radius: 999px;
+      border: 1px solid var(--md-outline-variant);
+      background: var(--md-surface-container);
+      color: var(--md-on-surface);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), background-color 180ms ease, border-color 180ms ease;
+    }
+
+    button:hover:not(:disabled), .btn-link:hover {
+      background: var(--md-surface-high);
+      border-color: var(--md-outline);
+    }
+
+    button:active:not(:disabled) { transform: scale(0.97); }
+
+    button.primary {
+      background: var(--md-primary);
+      border-color: var(--md-primary);
+      color: var(--md-on-primary);
+    }
+    button.primary:hover:not(:disabled) {
+      background: var(--md-primary);
+      filter: brightness(1.06);
+    }
+
+    button.pill, .btn-link.sm {
+      min-height: 36px;
+      padding: 0 12px;
+      font-size: 12px;
+    }
+
+    button.pill.active {
+      background: var(--md-secondary-container);
+      border-color: transparent;
+      color: var(--md-on-secondary-container);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--md-surface-container);
+      border: 1px solid var(--md-outline-variant);
+      white-space: nowrap;
+    }
+
+    .status-badge.ok {
+      background: var(--md-success-container);
+      border-color: transparent;
+      color: var(--md-on-success-container);
+    }
+
+    .status-badge.err {
+      background: var(--md-error-container);
+      border-color: transparent;
+      color: var(--md-on-error-container);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .status-badge.ok .dot, .dot.live {
+      color: var(--md-success);
+      animation: pulse-dot 1.8s infinite ease-in-out;
+    }
+    .dot.dead { color: var(--md-error); }
+
+    @keyframes pulse-dot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: calc(100vh - 69px);
+    }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .sidebar {
+      background: var(--md-surface-low);
+      border-right: 1px solid var(--md-outline-variant);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .side-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--md-on-surface-variant);
+      font-weight: 800;
+      margin: 0 0 8px 6px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      min-height: 44px;
+      border-radius: 999px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background-color 160ms ease, transform 150ms ease;
+    }
+
+    .list-item:hover {
+      background: var(--md-surface-container);
+    }
+
+    .list-item.active {
+      background: var(--md-secondary-container);
+      color: var(--md-on-secondary-container);
+    }
+
+    .count-chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--md-surface);
+      color: var(--md-on-surface-variant);
+      border: 1px solid var(--md-outline-variant);
+    }
+
+    .main {
+      padding: 22px 24px 40px;
+      overflow-x: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .alert-banner {
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .alert-banner.show { display: block; }
+    .alert-banner.err {
+      background: var(--md-error-container);
+      color: var(--md-on-error-container);
+    }
+    .alert-banner.ok {
+      background: var(--md-success-container);
+      color: var(--md-on-success-container);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 6px;
+    }
+
+    .tab-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--md-surface-low);
+      border-color: var(--md-outline-variant);
+      color: var(--md-on-surface-variant);
+    }
+
+    .tab-btn.active {
+      background: var(--md-primary-container);
+      border-color: transparent;
+      color: var(--md-on-primary-container);
+    }
+
+    .tab-panel { display: none; flex-direction: column; gap: 18px; }
+    .tab-panel.active { display: flex; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--md-surface-low);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: 24px;
+      padding: 18px 20px;
+    }
+
+    .kpi-label {
+      color: var(--md-on-surface-variant);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 800;
+      font-family: var(--mono);
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      color: var(--md-on-surface-variant);
+      font-size: 11.5px;
+      margin-top: 4px;
+      word-break: break-word;
+    }
+
+    h3 {
+      margin: 0 0 12px;
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--md-outline-variant);
+      border-radius: 16px;
+      background: var(--md-surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--md-outline-variant);
+      white-space: nowrap;
+      max-width: 340px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    th {
+      background: var(--md-surface-container);
+      color: var(--md-on-surface-variant);
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--md-surface-low); }
+
+    .schema-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+
+    .schema-card {
+      background: var(--md-surface);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: 20px;
+      padding: 16px;
+      transition: transform 180ms ease, border-color 180ms ease;
+    }
+
+    .schema-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--md-outline);
+    }
+
+    .col-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--md-outline-variant);
+      font-size: 12.5px;
+    }
+    .col-row:last-child { border-bottom: none; }
+
+    .badge {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      font-family: var(--mono);
+      margin-left: 5px;
+    }
+    .badge.pk { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
+    .badge.fk { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+    .badge.uq { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+
+    .sql-editor-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 175px;
+      height: 190px;
+      background: var(--md-surface);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: 18px;
+      overflow: hidden;
+      resize: vertical;
+      transition: border-color 180ms ease;
+    }
+
+    .sql-editor-wrap:focus-within {
+      border-color: var(--md-primary);
+    }
+
+    pre.sql-highlight,
+    textarea.sql-editor {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      border: 0;
+      padding: 14px 16px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.58;
+      letter-spacing: normal;
+      word-spacing: normal;
+      tab-size: 2;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: break-word;
+      overflow: auto;
+    }
+
+    pre.sql-highlight {
+      pointer-events: none;
+      color: var(--md-on-surface);
+      z-index: 1;
+    }
+
+    textarea.sql-editor {
+      background: transparent;
+      color: transparent;
+      caret-color: var(--md-primary);
+      resize: none;
+      z-index: 2;
+    }
+
+    textarea.sql-editor::selection {
+      background: rgba(138, 180, 255, 0.28);
+      color: transparent;
+    }
+
+    .sql-kw { color: var(--sql-kw); font-weight: 700; }
+    .sql-type { color: var(--sql-type); font-weight: 600; }
+    .sql-str { color: var(--sql-str); }
+    .sql-num { color: var(--sql-num); font-weight: 600; }
+    .sql-fn { color: var(--sql-fn); font-weight: 600; }
+    .sql-op { color: var(--sql-op); font-weight: 600; }
+    .sql-cm { color: var(--sql-cm); font-style: italic; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    pre.ddl {
+      margin: 0;
+      padding: 14px 16px;
+      background: var(--md-surface);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: 16px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      overflow-x: auto;
+      color: var(--md-on-surface);
+    }
+
+    .topo-wrap { width: 100%; overflow-x: auto; }
+    .topo-svg { width: 100%; min-width: 580px; height: auto; display: block; }
+
+    .side-links {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">PG</div>
+      <div>
+        <div class="brand-title">PostgreSQL / CockroachDB Dashboard</div>
+        <div class="brand-sub">Distributed Cluster SQL Inspector • ticket_booking</div>
+      </div>
+    </div>
+
+    <div class="dsn-bar">
+      <input id="dsnInput" class="dsn-input" type="text"
+        value="postgresql://root@localhost:26257/ticket_booking?sslmode=disable"
+        aria-label="PostgreSQL Connection URL" />
+      <button id="testConnBtn" class="primary">Test Connection</button>
+      <button id="refreshAllBtn">Refresh</button>
+    </div>
+
+    <div class="node-pills">
+      <button class="pill" data-port="26250">LB :26250</button>
+      <button class="pill active" data-port="26257">Node 1 :26257</button>
+      <button class="pill" data-port="26258">Node 2 :26258</button>
+      <button class="pill" data-port="26259">Node 3 :26259</button>
+      <div id="connStatusBadge" class="status-badge">
+        <span class="dot"></span>
+        <span id="connStatusText">Checking...</span>
+      </div>
+      <button id="themeBtn" class="pill" aria-label="Toggle Light/Dark Theme">◐ Theme</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div>
+        <div class="side-title">Cluster Nodes</div>
+        <div id="sidebarNodes">
+          <div style="color: var(--md-on-surface-variant); font-size: 12.5px; padding-left: 6px;">Loading cluster nodes...</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="side-title">Public Tables</div>
+        <div id="sidebarTables">
+          <div style="color: var(--md-on-surface-variant); font-size: 12.5px; padding-left: 6px;">Loading tables...</div>
+        </div>
+      </div>
+
+      <div class="card" style="padding: 14px; border-radius: 20px; margin-top: auto;">
+        <div class="side-title" style="margin-left: 0;">Project Ecosystem</div>
+        <div class="side-links">
+          <a class="btn-link sm" href="http://127.0.0.1:4000" target="_blank">Mission Control (:4000) ↗</a>
+          <a class="btn-link sm" href="http://127.0.0.1:3000" target="_blank">Next.js M3 App (:3000) ↗</a>
+          <a class="btn-link sm" href="http://localhost:8080" target="_blank">CRDB Node 1 UI (:8080) ↗</a>
+          <a class="btn-link sm" href="http://localhost:8081" target="_blank">CRDB Node 2 UI (:8081) ↗</a>
+          <a class="btn-link sm" href="http://localhost:8082" target="_blank">CRDB Node 3 UI (:8082) ↗</a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div id="alertBanner" class="alert-banner"></div>
+
+      <div class="tabs">
+        <div class="tab-group">
+          <button class="tab-btn active" data-tab="overview">Cluster &amp; Schema Overview</button>
+          <button class="tab-btn" data-tab="table">Table Browser</button>
+          <button class="tab-btn" data-tab="query">SQL Query Tool</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="kpi-grid">
+          <div class="card">
+            <div class="kpi-label">Database / User</div>
+            <div id="kpiDb" class="kpi-val">—</div>
+            <div id="kpiVersion" class="kpi-sub">Waiting for connection...</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Gateway Node</div>
+            <div id="kpiNode" class="kpi-val">—</div>
+            <div id="kpiLatency" class="kpi-sub">Latency: —</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Live Cluster Nodes</div>
+            <div id="kpiNodesCount" class="kpi-val">—</div>
+            <div class="kpi-sub">Raft consensus quorum</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Tables / Total Rows</div>
+            <div id="kpiTablesCount" class="kpi-val">—</div>
+            <div id="kpiRowsCount" class="kpi-sub">Public schema</div>
+          </div>
+        </div>
+
+        <!-- Animated SQL Connection & Replication Flow -->
+        <div class="card">
+          <h3>
+            <span>Live SQL Gateway &amp; Raft Replication Flow</span>
+            <span class="mono" style="font-size: 11.5px; color: var(--md-on-surface-variant);">psycopg3 PostgreSQL Wire</span>
+          </h3>
+          <div class="topo-wrap">
+            <svg class="topo-svg" viewBox="0 0 840 200" role="img" aria-label="Database Dashboard Connection Topology">
+              <defs>
+                <path id="db-p1" d="M 215 100 C 310 100, 310 38, 415 38" />
+                <path id="db-p2" d="M 215 100 L 415 100" />
+                <path id="db-p3" d="M 215 100 C 310 100, 310 162, 415 162" />
+              </defs>
+
+              <use id="db-l1" href="#db-p1" fill="none" stroke="var(--md-outline-variant)" stroke-width="2.2" />
+              <use id="db-l2" href="#db-p2" fill="none" stroke="var(--md-outline-variant)" stroke-width="2.2" />
+              <use id="db-l3" href="#db-p3" fill="none" stroke="var(--md-outline-variant)" stroke-width="2.2" />
+
+              <circle id="db-pkt-1" r="4.5" fill="var(--md-primary)" opacity="0">
+                <animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#db-p1" /></animateMotion>
+              </circle>
+              <circle id="db-pkt-2" r="4.5" fill="var(--md-primary)" opacity="0">
+                <animateMotion dur="1.4s" repeatCount="indefinite" begin="0.3s"><mpath href="#db-p2" /></animateMotion>
+              </circle>
+              <circle id="db-pkt-3" r="4.5" fill="var(--md-primary)" opacity="0">
+                <animateMotion dur="1.4s" repeatCount="indefinite" begin="0.6s"><mpath href="#db-p3" /></animateMotion>
+              </circle>
+
+              <!-- Raft Links -->
+              <path d="M 605 42 C 655 56, 655 82, 605 96" fill="none" stroke="var(--md-outline)" stroke-width="1.5" stroke-dasharray="4 4" />
+              <path d="M 605 104 C 655 118, 655 144, 605 158" fill="none" stroke="var(--md-outline)" stroke-width="1.5" stroke-dasharray="4 4" />
+
+              <!-- Client Box -->
+              <g transform="translate(20, 54)">
+                <rect width="195" height="92" rx="18" fill="var(--md-primary-container)" stroke="var(--md-primary)" stroke-width="2" />
+                <text x="16" y="34" fill="var(--md-on-primary-container)" font-size="13.5" font-weight="800">SQL Dashboard</text>
+                <text x="16" y="54" fill="var(--md-on-primary-container)" font-size="11" class="mono">psycopg3 Bridge :5050</text>
+                <text id="svgActiveGateway" x="16" y="74" fill="var(--md-on-primary-container)" font-size="11" font-weight="600">Gateway: Checking...</text>
+              </g>
+
+              <!-- Nodes -->
+              <g transform="translate(415, 12)">
+                <rect id="svgNodeBox1" width="190" height="52" rx="14" fill="var(--md-surface-container)" stroke="var(--md-outline-variant)" stroke-width="1.8" />
+                <text x="14" y="25" fill="var(--md-on-surface)" font-size="12.5" font-weight="700">Node 1 (:26257)</text>
+                <text id="svgNodeSub1" x="14" y="42" fill="var(--md-on-surface-variant)" font-size="10.5" class="mono">Checking...</text>
+              </g>
+              <g transform="translate(415, 74)">
+                <rect id="svgNodeBox2" width="190" height="52" rx="14" fill="var(--md-surface-container)" stroke="var(--md-outline-variant)" stroke-width="1.8" />
+                <text x="14" y="25" fill="var(--md-on-surface)" font-size="12.5" font-weight="700">Node 2 (:26258)</text>
+                <text id="svgNodeSub2" x="14" y="42" fill="var(--md-on-surface-variant)" font-size="10.5" class="mono">Checking...</text>
+              </g>
+              <g transform="translate(415, 136)">
+                <rect id="svgNodeBox3" width="190" height="52" rx="14" fill="var(--md-surface-container)" stroke="var(--md-outline-variant)" stroke-width="1.8" />
+                <text x="14" y="25" fill="var(--md-on-surface)" font-size="12.5" font-weight="700">Node 3 (:26259)</text>
+                <text id="svgNodeSub3" x="14" y="42" fill="var(--md-on-surface-variant)" font-size="10.5" class="mono">Checking...</text>
+              </g>
+
+              <!-- Storage Summary Box -->
+              <g transform="translate(665, 42)">
+                <rect width="155" height="116" rx="18" fill="var(--md-surface-container)" stroke="var(--md-outline-variant)" stroke-width="1.6" />
+                <text x="16" y="34" fill="var(--md-on-surface)" font-size="13" font-weight="800">ticket_booking</text>
+                <text x="16" y="56" fill="var(--md-on-surface-variant)" font-size="11">4 Replicated Tables</text>
+                <text x="16" y="76" fill="var(--md-on-surface-variant)" font-size="11" class="mono">Raft 3x Quorum</text>
+                <text x="16" y="96" fill="var(--md-secondary)" font-size="11" font-weight="700">SERIALIZABLE</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>
+            <span>Cluster Nodes Status</span>
+            <span class="mono" style="font-size: 11.5px; color: var(--md-on-surface-variant);">crdb_internal.gossip_nodes</span>
+          </h3>
+          <div id="nodesTableWrap" class="table-wrap"></div>
+        </div>
+
+        <div class="card">
+          <h3>
+            <span>Distributed Ranges &amp; Replicas</span>
+            <span class="mono" style="font-size: 11.5px; color: var(--md-on-surface-variant);">SHOW RANGES FROM DATABASE</span>
+          </h3>
+          <div id="rangesTableWrap" class="table-wrap"></div>
+        </div>
+
+        <div class="card">
+          <h3><span>Tables &amp; Schema Explorer</span></h3>
+          <div id="schemaGrid" class="schema-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TABLE BROWSER -->
+      <section id="tab-table" class="tab-panel">
+        <div class="card">
+          <h3>
+            <span>Table: <span id="selectedTableTitle" class="mono">users</span></span>
+            <div style="display: flex; gap: 8px;">
+              <button id="refreshTableBtn">Reload Rows</button>
+              <button id="openInSqlBtn" class="primary">Open in SQL Editor</button>
+            </div>
+          </h3>
+          <div id="tablePreviewStatus" style="color: var(--md-on-surface-variant); font-size: 12px; margin-bottom: 10px;"></div>
+          <div id="tablePreviewWrap" class="table-wrap"></div>
+        </div>
+
+        <div class="card">
+          <h3><span>DDL Definition (SHOW CREATE TABLE)</span></h3>
+          <pre id="tableDdl" class="ddl">Select a table from the sidebar.</pre>
+        </div>
+      </section>
+
+      <!-- TAB 3: SQL QUERY TOOL -->
+      <section id="tab-query" class="tab-panel">
+        <div class="card">
+          <h3>
+            <span>SQL Query Runner</span>
+            <span style="font-size: 11.5px; color: var(--md-on-surface-variant); font-weight: 500;">Press Ctrl + Enter to run</span>
+          </h3>
+
+          <div class="presets">
+            <button class="pill preset-btn" data-sql="SHOW TABLES;">SHOW TABLES</button>
+            <button class="pill preset-btn" data-sql="SELECT node_id, address, sql_address, build_tag, is_live, started_at FROM crdb_internal.gossip_nodes ORDER BY node_id;">Cluster Nodes</button>
+            <button class="pill preset-btn" data-sql="SHOW RANGES FROM DATABASE ticket_booking WITH DETAILS;">Ranges &amp; Replicas</button>
+            <button class="pill preset-btn" data-sql="SELECT 'users' AS tbl, count(*) FROM users UNION ALL SELECT 'events', count(*) FROM events UNION ALL SELECT 'tickets', count(*) FROM tickets UNION ALL SELECT 'bookings', count(*) FROM bookings;">Row Counts</button>
+            <button class="pill preset-btn" data-sql="SELECT b.booking_id, u.name AS user_name, e.title AS event_title, t.seat_label, t.tier, t.price, b.serving_node, b.retries, b.booking_status, b.idempotency_key, b.booking_time FROM bookings b JOIN users u ON b.user_id = u.user_id JOIN tickets t ON b.ticket_id = t.ticket_id JOIN events e ON t.event_id = e.event_id ORDER BY b.booking_time ASC;">Joined Bookings</button>
+            <button class="pill preset-btn" data-sql="SELECT event_id, title, category, venue, available_tickets, total_tickets FROM events ORDER BY event_date ASC;">Events Inventory</button>
+          </div>
+
+          <div class="sql-editor-wrap">
+            <pre id="sqlHighlight" class="sql-highlight" aria-hidden="true"></pre>
+            <textarea id="sqlEditor" class="sql-editor" spellcheck="false">SELECT current_database(), current_user, crdb_internal.node_id(), version();</textarea>
+          </div>
+
+          <div class="toolbar">
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <button id="runSqlBtn" class="primary">▶ Run Query</button>
+              <button id="clearSqlBtn">Clear</button>
+            </div>
+            <div id="sqlMeta" class="mono" style="font-size: 12px; color: var(--md-on-surface-variant);">Ready</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><span>Query Results</span></h3>
+          <div id="sqlResultWrap" class="table-wrap">
+            <div style="padding: 16px; color: var(--md-on-surface-variant);">Run a SQL statement above to inspect results.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const FALLBACK_API_BASE = "http://127.0.0.1:5050";
+    let resolvedApiBase = null;
+    let overviewData = null;
+    let activeTable = "users";
+
+    const el = (id) => document.getElementById(id);
+
+    async function resolveApiBase() {
+      if (resolvedApiBase !== null) return resolvedApiBase;
+      if (window.location.port === "5050") {
+        resolvedApiBase = "";
+        return resolvedApiBase;
+      }
+      if (window.location.protocol.startsWith("http")) {
+        try {
+          const res = await fetch("/api/health", { cache: "no-store" });
+          const text = await res.text();
+          const data = text ? JSON.parse(text) : null;
+          if (res.ok && data && data.service === "ddb-postgres-dashboard") {
+            resolvedApiBase = "";
+            return resolvedApiBase;
+          }
+        } catch (_) {}
+      }
+      resolvedApiBase = FALLBACK_API_BASE;
+      return resolvedApiBase;
+    }
+
+    function escapeHtml(val) {
+      return String(val)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    const SQL_TOKEN_RE =
+      /(--[^\n]*|\/\*[\s\S]*?\*\/)|('(?:''|[^'])*')|("(?:""|[^"])*")|(:::)|(\b(?:CREATE|TABLE|INDEX|UNIQUE|CONSTRAINT|PRIMARY|KEY|FOREIGN|REFERENCES|CHECK|DEFAULT|NOT|NULL|IN|AS|AND|OR|ON|DELETE|CASCADE|ALTER|ADD|COLUMN|IF|EXISTS|DROP|SELECT|FROM|WHERE|JOIN|LEFT|RIGHT|INNER|OUTER|GROUP|ORDER|BY|ASC|DESC|LIMIT|OFFSET|UNION|ALL|INSERT|INTO|VALUES|UPDATE|SET|RETURNING|WITH|DETAILS|SHOW|TABLES|RANGES|DATABASE|USE|BEGIN|COMMIT|ROLLBACK|STORING|FAMILY|FOR|CONFLICT|DO|NOTHING|INTERVAL)\b)|(\b(?:UUID|STRING|TEXT|INT|INT4|INT8|BIGINT|SMALLINT|DECIMAL|NUMERIC|FLOAT|FLOAT8|BOOLEAN|BOOL|TIMESTAMP|TIMESTAMPTZ|DATE|TIME|JSONB|JSON|BYTES)\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b(?=\s*\())|(\b\d+(?:\.\d+)?\b)|([=<>!+\-*/]+)/gi;
+
+    function highlightSql(sql) {
+      const src = String(sql || "");
+      let out = "";
+      let lastIdx = 0;
+      SQL_TOKEN_RE.lastIndex = 0;
+      let match;
+      while ((match = SQL_TOKEN_RE.exec(src)) !== null) {
+        if (match.index > lastIdx) {
+          out += escapeHtml(src.slice(lastIdx, match.index));
+        }
+        const raw = escapeHtml(match[0]);
+        if (match[1]) out += `<span class="sql-cm">${raw}</span>`;
+        else if (match[2]) out += `<span class="sql-str">${raw}</span>`;
+        else if (match[3]) out += `<span class="sql-fn">${raw}</span>`;
+        else if (match[4] || match[9]) out += `<span class="sql-op">${raw}</span>`;
+        else if (match[5]) out += `<span class="sql-kw">${raw}</span>`;
+        else if (match[6]) out += `<span class="sql-type">${raw}</span>`;
+        else if (match[7]) out += `<span class="sql-fn">${raw}</span>`;
+        else if (match[8]) out += `<span class="sql-num">${raw}</span>`;
+        else out += raw;
+        lastIdx = SQL_TOKEN_RE.lastIndex;
+      }
+      if (lastIdx < src.length) {
+        out += escapeHtml(src.slice(lastIdx));
+      }
+      return out;
+    }
+
+    function syncSqlHighlight() {
+      const ed = el("sqlEditor");
+      const hl = el("sqlHighlight");
+      if (!ed || !hl) return;
+      const val = ed.value;
+      hl.innerHTML = highlightSql(val.endsWith("\n") ? val + " " : val);
+      hl.scrollTop = ed.scrollTop;
+      hl.scrollLeft = ed.scrollLeft;
+    }
+
+    function showBanner(msg, type = "ok") {
+      const banner = el("alertBanner");
+      banner.className = `alert-banner show ${type}`;
+      banner.textContent = msg;
+    }
+
+    function hideBanner() {
+      el("alertBanner").className = "alert-banner";
+    }
+
+    function setConnBadge(ok, label) {
+      const badge = el("connStatusBadge");
+      badge.className = `status-badge ${ok ? "ok" : "err"}`;
+      el("connStatusText").textContent = label;
+    }
+
+    async function apiPost(endpoint, payload) {
+      const base = await resolveApiBase();
+      const url = `${base}${endpoint}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const rawText = await res.text();
+      let data = null;
+      if (rawText) {
+        try {
+          data = JSON.parse(rawText);
+        } catch (_) {
+          throw new Error(`Invalid JSON from ${url} (HTTP ${res.status}). Start backend with: .\\.venv\\Scripts\\python.exe db_dashboard.py`);
+        }
+      }
+      if (!data) {
+        throw new Error(`Empty response from ${url} (HTTP ${res.status}). Start backend with: .\\.venv\\Scripts\\python.exe db_dashboard.py`);
+      }
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    function updateTopologySvg(data) {
+      const gatewayId = data.connection?.node_id;
+      const nodesById = new Map((data.nodes || []).map((n) => [Number(n.node_id), n]));
+      el("svgActiveGateway").textContent =
+        gatewayId !== null ? `Gateway: Node #${gatewayId} (${data.connection.latency_ms}ms)` : "Gateway: PostgreSQL";
+
+      for (const nid of [1, 2, 3]) {
+        const node = nodesById.get(nid);
+        const isLive = Boolean(node && node.is_live);
+        const isGateway = Number(gatewayId) === nid;
+        const box = el(`svgNodeBox${nid}`);
+        const sub = el(`svgNodeSub${nid}`);
+        const line = el(`db-l${nid}`);
+        const pkt = el(`db-pkt-${nid}`);
+
+        if (box) {
+          box.setAttribute("stroke", isGateway ? "var(--md-primary)" : isLive ? "var(--md-success)" : "var(--md-error)");
+          box.setAttribute("stroke-width", isGateway ? "2.4" : "1.8");
+        }
+        if (sub) {
+          sub.textContent = isLive ? (isGateway ? "LIVE • ACTIVE GATEWAY" : "LIVE • REPLICA") : "OFFLINE";
+        }
+        if (line) {
+          line.setAttribute("stroke", isGateway ? "var(--md-primary)" : isLive ? "var(--md-success)" : "var(--md-error)");
+          line.setAttribute("stroke-width", isGateway ? "3" : "1.8");
+          line.setAttribute("stroke-dasharray", isLive ? "none" : "6 6");
+        }
+        if (pkt) {
+          pkt.setAttribute("opacity", isGateway ? "1" : isLive ? "0.35" : "0");
+        }
+      }
+    }
+
+    function renderGrid(container, columns, rows, emptyMsg = "No rows returned.") {
+      if (!columns || columns.length === 0) {
+        container.innerHTML = `<div style="padding: 16px; color: var(--md-on-surface-variant);">${escapeHtml(emptyMsg)}</div>`;
+        return;
+      }
+      if (!rows || rows.length === 0) {
+        const heads = columns.map((c) => `<th>${escapeHtml(c)}</th>`).join("");
+        container.innerHTML = `<table><thead><tr>${heads}</tr></thead><tbody><tr><td colspan="${columns.length}" style="color: var(--md-on-surface-variant); text-align:center; padding:18px;">${escapeHtml(emptyMsg)}</td></tr></tbody></table>`;
+        return;
+      }
+      const heads = columns.map((c) => `<th>${escapeHtml(c)}</th>`).join("");
+      const body = rows
+        .map((row) => {
+          const cells = row
+            .map((cell) => {
+              if (cell === null || cell === undefined) {
+                return `<td><span class="null-val">NULL</span></td>`;
+              }
+              const txt = typeof cell === "object" ? JSON.stringify(cell) : String(cell);
+              return `<td class="mono" title="${escapeHtml(txt)}">${escapeHtml(txt)}</td>`;
+            })
+            .join("");
+          return `<tr>${cells}</tr>`;
+        })
+        .join("");
+      container.innerHTML = `<table><thead><tr>${heads}</tr></thead><tbody>${body}</tbody></table>`;
+    }
+
+    function renderOverview(data) {
+      overviewData = data;
+      const c = data.connection;
+      el("kpiDb").textContent = `${c.database} (${c.user})`;
+      el("kpiVersion").textContent = c.version;
+      el("kpiNode").textContent = c.node_id !== null ? `Node #${c.node_id}` : "PostgreSQL";
+      el("kpiLatency").textContent = `Query round-trip: ${c.latency_ms} ms`;
+
+      const liveCount = (data.nodes || []).filter((n) => n.is_live).length;
+      el("kpiNodesCount").textContent = data.nodes.length ? `${liveCount} / ${data.nodes.length}` : "N/A";
+
+      const totalRows = (data.tables || []).reduce((acc, t) => acc + (t.row_count || 0), 0);
+      el("kpiTablesCount").textContent = `${data.tables.length} tables`;
+      el("kpiRowsCount").textContent = `${totalRows} total rows`;
+
+      updateTopologySvg(data);
+
+      // Sidebar nodes
+      if (data.nodes.length) {
+        el("sidebarNodes").innerHTML = data.nodes
+          .map(
+            (n) => `
+            <div class="list-item" onclick="switchPortFromAddress('${escapeHtml(n.sql_address || n.address)}')">
+              <span style="display:flex;align-items:center;gap:8px;">
+                <span class="dot ${n.is_live ? "live" : "dead"}"></span>
+                <span>Node ${escapeHtml(n.node_id)}</span>
+              </span>
+              <span class="count-chip">${escapeHtml((n.sql_address || n.address).split(":").pop())}</span>
+            </div>`
+          )
+          .join("");
+      } else {
+        el("sidebarNodes").innerHTML = `<div style="color:var(--md-on-surface-variant);font-size:12px;">No gossip_nodes view</div>`;
+      }
+
+      // Sidebar tables
+      if (!data.tables.some((t) => t.name === activeTable) && data.tables.length) {
+        activeTable = data.tables[0].name;
+      }
+      el("sidebarTables").innerHTML = data.tables
+        .map(
+          (t) => `
+          <div class="list-item ${t.name === activeTable ? "active" : ""}" onclick="selectTable('${escapeHtml(t.name)}')">
+            <span class="mono">${escapeHtml(t.name)}</span>
+            <span class="count-chip">${t.row_count}</span>
+          </div>`
+        )
+        .join("");
+
+      // Cluster nodes table
+      if (data.nodes.length) {
+        const nCols = ["node_id", "address", "sql_address", "build_tag", "is_live", "started_at"];
+        const nRows = data.nodes.map((n) => nCols.map((k) => n[k]));
+        renderGrid(el("nodesTableWrap"), nCols, nRows);
+      } else {
+        el("nodesTableWrap").innerHTML = `<div style="padding:14px;color:var(--md-on-surface-variant);">Cluster nodes table unavailable.</div>`;
+      }
+
+      // Ranges table
+      if (data.ranges && data.ranges.length) {
+        const rCols = ["table_name", "range_id", "lease_holder", "replicas", "voting_replicas", "range_size_mb"];
+        const rRows = data.ranges.map((r) => rCols.map((k) => r[k]));
+        renderGrid(el("rangesTableWrap"), rCols, rRows);
+      } else {
+        el("rangesTableWrap").innerHTML = `<div style="padding:14px;color:var(--md-on-surface-variant);">No range distribution metadata returned.</div>`;
+      }
+
+      // Schema cards
+      el("schemaGrid").innerHTML = data.tables
+        .map((t) => {
+          const pkCols = new Set(t.constraints.filter((x) => x.type === "PRIMARY KEY").map((x) => x.column));
+          const fkCols = new Set(t.constraints.filter((x) => x.type === "FOREIGN KEY").map((x) => x.column));
+          const uqCols = new Set(t.constraints.filter((x) => x.type === "UNIQUE").map((x) => x.column));
+
+          const colsHtml = t.columns
+            .map((col) => {
+              let badges = "";
+              if (pkCols.has(col.name)) badges += `<span class="badge pk">PK</span>`;
+              if (fkCols.has(col.name)) badges += `<span class="badge fk">FK</span>`;
+              if (uqCols.has(col.name)) badges += `<span class="badge uq">UQ</span>`;
+              return `
+                <div class="col-row">
+                  <span class="mono">${escapeHtml(col.name)}${badges}</span>
+                  <span class="mono" style="color:var(--md-on-surface-variant);">${escapeHtml(col.type)}${col.nullable ? "" : " NOT NULL"}</span>
+                </div>`;
+            })
+            .join("");
+
+          return `
+            <div class="schema-card">
+              <h3 style="margin-bottom:10px;">
+                <span class="mono">${escapeHtml(t.name)}</span>
+                <span class="count-chip">${t.row_count} rows</span>
+              </h3>
+              <div>${colsHtml}</div>
+              <div style="margin-top:12px;display:flex;gap:8px;">
+                <button class="pill" onclick="selectTable('${escapeHtml(t.name)}')">Browse Rows</button>
+                <button class="pill" onclick="queryTable('${escapeHtml(t.name)}')">SELECT *</button>
+              </div>
+            </div>`;
+        })
+        .join("");
+
+      updateSelectedTableDdl();
+    }
+
+    function updateSelectedTableDdl() {
+      if (!overviewData) return;
+      const tbl = overviewData.tables.find((t) => t.name === activeTable);
+      el("selectedTableTitle").textContent = activeTable;
+      const ddlText = tbl && tbl.create_sql ? tbl.create_sql : "DDL unavailable";
+      el("tableDdl").innerHTML = highlightSql(ddlText);
+    }
+
+    async function loadTablePreview(tableName) {
+      activeTable = tableName;
+      updateSelectedTableDdl();
+      if (overviewData) {
+        el("sidebarTables").innerHTML = overviewData.tables
+          .map(
+            (t) => `
+            <div class="list-item ${t.name === activeTable ? "active" : ""}" onclick="selectTable('${escapeHtml(t.name)}')">
+              <span class="mono">${escapeHtml(t.name)}</span>
+              <span class="count-chip">${t.row_count}</span>
+            </div>`
+          )
+          .join("");
+      }
+
+      const dsn = el("dsnInput").value.trim();
+      el("tablePreviewStatus").textContent = `Loading rows from ${tableName}...`;
+      try {
+        const res = await apiPost("/api/table-preview", { dsn, table: tableName, limit: 100 });
+        el("tablePreviewStatus").textContent = `Showing ${res.row_count} row(s) (${res.duration_ms} ms)`;
+        renderGrid(el("tablePreviewWrap"), res.columns, res.rows, `Table "${tableName}" is currently empty (0 rows).`);
+      } catch (err) {
+        el("tablePreviewStatus").textContent = `Error: ${err.message}`;
+        el("tablePreviewWrap").innerHTML = `<div style="padding:14px;color:var(--md-error);">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${tabName}`));
+    }
+
+    window.selectTable = function (tableName) {
+      switchTab("table");
+      loadTablePreview(tableName);
+    };
+
+    window.queryTable = function (tableName) {
+      switchTab("query");
+      el("sqlEditor").value = `SELECT * FROM ${tableName} LIMIT 50;`;
+      syncSqlHighlight();
+      runQuery();
+    };
+
+    window.switchPortFromAddress = function (addr) {
+      const port = String(addr).split(":").pop();
+      if (port) switchPort(port);
+    };
+
+    function syncPortPills(dsn) {
+      const m = String(dsn).match(/:(\d+)(?:\/|\?|$)/);
+      const port = m ? m[1] : "";
+      document.querySelectorAll(".node-pills .pill[data-port]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.port === port);
+      });
+    }
+
+    function switchPort(port) {
+      const cur = el("dsnInput").value.trim();
+      const updated = cur.replace(/(:\d+)(\/|\?|$)/, `:${port}$2`);
+      el("dsnInput").value = updated;
+      try { localStorage.setItem("dash-dsn", updated); } catch (_) {}
+      syncPortPills(updated);
+      refreshOverview(false);
+    }
+
+    async function handleTestConnection() {
+      const dsn = el("dsnInput").value.trim();
+      try { localStorage.setItem("dash-dsn", dsn); } catch (_) {}
+      syncPortPills(dsn);
+      hideBanner();
+      setConnBadge(false, "Testing...");
+      try {
+        const res = await apiPost("/api/test-connection", { dsn });
+        const nodeLabel = res.node_id !== null ? `Node #${res.node_id}` : "Connected";
+        setConnBadge(true, `${nodeLabel} • ${res.latency_ms} ms`);
+        showBanner(
+          `Connection verified! Connected to database "${res.database}" as "${res.user}" (${nodeLabel}) in ${res.latency_ms} ms — ${res.version}`,
+          "ok"
+        );
+      } catch (err) {
+        setConnBadge(false, "Disconnected");
+        showBanner(`Connection failed: ${err.message}`, "err");
+      }
+    }
+
+    async function refreshOverview(autoFailover = false) {
+      const allowFallback = autoFailover === true;
+      let dsn = el("dsnInput").value.trim();
+      hideBanner();
+      try {
+        const data = await apiPost("/api/overview", { dsn });
+        const nodeLabel = data.connection.node_id !== null ? `Node #${data.connection.node_id}` : "Connected";
+        setConnBadge(true, `${nodeLabel} • ${data.connection.latency_ms} ms`);
+        renderOverview(data);
+        await loadTablePreview(activeTable);
+      } catch (err) {
+        if (allowFallback) {
+          for (const fallbackPort of ["26250", "26258", "26259", "26257"]) {
+            const candidate = dsn.replace(/(:\d+)(\/|\?|$)/, `:${fallbackPort}$2`);
+            if (candidate === dsn) continue;
+            try {
+              const data = await apiPost("/api/overview", { dsn: candidate });
+              el("dsnInput").value = candidate;
+              try { localStorage.setItem("dash-dsn", candidate); } catch (_) {}
+              syncPortPills(candidate);
+              const nodeLabel = data.connection.node_id !== null ? `Node #${data.connection.node_id}` : "Connected";
+              setConnBadge(true, `${nodeLabel} • ${data.connection.latency_ms} ms`);
+              renderOverview(data);
+              showBanner(`Original endpoint unreachable — auto-switched to :${fallbackPort} (${nodeLabel}).`, "ok");
+              await loadTablePreview(activeTable);
+              return;
+            } catch (_) {}
+          }
+        }
+        setConnBadge(false, "Disconnected");
+        showBanner(`Cannot connect via ${dsn}: ${err.message}`, "err");
+      }
+    }
+
+    async function runQuery() {
+      const dsn = el("dsnInput").value.trim();
+      const sqlText = el("sqlEditor").value;
+      el("sqlMeta").textContent = "Executing...";
+      hideBanner();
+      try {
+        const res = await apiPost("/api/query", { dsn, sql: sqlText });
+        el("sqlMeta").textContent = `${res.status_message} • ${res.row_count} row(s) • ${res.duration_ms} ms`;
+        if (res.columns && res.columns.length) {
+          renderGrid(el("sqlResultWrap"), res.columns, res.rows, res.status_message);
+        } else {
+          el("sqlResultWrap").innerHTML = `<div style="padding: 14px; color: var(--md-success);" class="mono">${escapeHtml(res.status_message)} (${res.duration_ms} ms)</div>`;
+          refreshOverview();
+        }
+      } catch (err) {
+        el("sqlMeta").textContent = "Error";
+        el("sqlResultWrap").innerHTML = `<div style="padding: 14px; color: var(--md-error);" class="mono">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    // Event bindings
+    el("testConnBtn").addEventListener("click", handleTestConnection);
+    el("refreshAllBtn").addEventListener("click", () => refreshOverview(false));
+    el("refreshTableBtn").addEventListener("click", () => loadTablePreview(activeTable));
+    el("openInSqlBtn").addEventListener("click", () => queryTable(activeTable));
+    el("runSqlBtn").addEventListener("click", runQuery);
+    el("clearSqlBtn").addEventListener("click", () => {
+      el("sqlEditor").value = "";
+      syncSqlHighlight();
+      el("sqlEditor").focus();
+    });
+
+    el("themeBtn").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("mc-theme", next); } catch (_) {}
+    });
+
+    try {
+      const saved = localStorage.getItem("mc-theme");
+      if (saved) document.documentElement.setAttribute("data-theme", saved);
+    } catch (_) {}
+
+    el("sqlEditor").addEventListener("input", syncSqlHighlight);
+    el("sqlEditor").addEventListener("scroll", () => {
+      el("sqlHighlight").scrollTop = el("sqlEditor").scrollTop;
+      el("sqlHighlight").scrollLeft = el("sqlEditor").scrollLeft;
+    });
+    el("sqlEditor").addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        runQuery();
+        return;
+      }
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const ed = el("sqlEditor");
+        const start = ed.selectionStart;
+        const end = ed.selectionEnd;
+        ed.value = ed.value.slice(0, start) + "  " + ed.value.slice(end);
+        ed.selectionStart = ed.selectionEnd = start + 2;
+        syncSqlHighlight();
+      }
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll(".node-pills .pill[data-port]").forEach((btn) => {
+      btn.addEventListener("click", () => switchPort(btn.dataset.port));
+    });
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        el("sqlEditor").value = btn.dataset.sql;
+        syncSqlHighlight();
+      });
+    });
+
+    syncSqlHighlight();
+
+    try {
+      const savedDsn = localStorage.getItem("dash-dsn");
+      if (savedDsn) {
+        el("dsnInput").value = savedDsn;
+        syncPortPills(savedDsn);
+      }
+    } catch (_) {}
+
+    refreshOverview(true);
+  </script>
+</body>
+</html>

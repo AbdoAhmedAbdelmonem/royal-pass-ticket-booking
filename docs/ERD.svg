@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; stroke: #e2e8f0; stroke-width: 2; }
+      .entity-box { fill: #e0f2fe; stroke: #0284c7; stroke-width: 2.3; rx: 3; ry: 3; }
+      .entity-text { font-family: 'Rubik', 'Segoe UI', Arial, sans-serif; font-size: 16px; font-weight: 700; fill: #0369a1; text-anchor: middle; dominant-baseline: central; }
+      .rel-diamond { fill: #cffafe; stroke: #0891b2; stroke-width: 2.2; }
+      .rel-text { font-family: 'Rubik', 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #0e7490; text-anchor: middle; dominant-baseline: central; }
+      .attr-oval { fill: #ffffff; stroke: #475569; stroke-width: 1.6; }
+      .attr-text { font-family: 'Rubik', 'Segoe UI', Arial, sans-serif; font-size: 13.5px; font-weight: 400; fill: #1e293b; text-anchor: middle; dominant-baseline: central; }
+      .pk-text { font-family: 'Rubik', 'Segoe UI', Arial, sans-serif; font-size: 13.5px; font-weight: 700; fill: #0f172a; text-anchor: middle; dominant-baseline: central; text-decoration: underline; }
+      .conn-line { stroke: #475569; stroke-width: 1.6; fill: none; }
+      .card-text { font-family: 'Rubik', 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #0369a1; text-anchor: middle; }
+    </style>
+  </defs>
+
+  
+  <rect x="8" y="8" width="1184" height="784" class="bg" />
+
+  
+  
+  
+  <line x1="385" y1="220" x2="525" y2="220" class="conn-line" />
+  <line x1="655" y1="220" x2="795" y2="220" class="conn-line" />
+
+  
+  <line x1="880" y1="245" x2="880" y2="355" class="conn-line" />
+  <line x1="880" y1="445" x2="880" y2="555" class="conn-line" />
+
+  
+  <line x1="385" y1="580" x2="520" y2="580" class="conn-line" />
+  <line x1="660" y1="580" x2="795" y2="580" class="conn-line" />
+
+  
+  <line x1="300" y1="220" x2="150" y2="68" class="conn-line" />
+  <line x1="300" y1="220" x2="285" y2="68" class="conn-line" />
+  <line x1="300" y1="220" x2="410" y2="68" class="conn-line" />
+  <line x1="300" y1="220" x2="88" y2="145" class="conn-line" />
+  <line x1="300" y1="220" x2="88" y2="210" class="conn-line" />
+  <line x1="300" y1="220" x2="92" y2="275" class="conn-line" />
+  <line x1="300" y1="220" x2="215" y2="335" class="conn-line" />
+  <line x1="300" y1="220" x2="380" y2="335" class="conn-line" />
+
+  
+  <line x1="880" y1="220" x2="770" y2="72" class="conn-line" />
+  <line x1="880" y1="220" x2="915" y2="72" class="conn-line" />
+  <line x1="880" y1="220" x2="1050" y2="72" class="conn-line" />
+  <line x1="880" y1="220" x2="1105" y2="155" class="conn-line" />
+  <line x1="880" y1="220" x2="1105" y2="225" class="conn-line" />
+  <line x1="880" y1="220" x2="1095" y2="295" class="conn-line" />
+
+  
+  <line x1="300" y1="580" x2="115" y2="505" class="conn-line" />
+  <line x1="300" y1="580" x2="100" y2="580" class="conn-line" />
+  <line x1="300" y1="580" x2="120" y2="655" class="conn-line" />
+  <line x1="300" y1="580" x2="255" y2="720" class="conn-line" />
+  <line x1="300" y1="580" x2="405" y2="705" class="conn-line" />
+
+  
+  <line x1="880" y1="580" x2="1095" y2="500" class="conn-line" />
+  <line x1="880" y1="580" x2="1100" y2="575" class="conn-line" />
+  <line x1="880" y1="580" x2="1095" y2="650" class="conn-line" />
+  <line x1="880" y1="580" x2="995" y2="735" class="conn-line" />
+  <line x1="880" y1="580" x2="845" y2="735" class="conn-line" />
+  <line x1="880" y1="580" x2="700" y2="735" class="conn-line" />
+
+  
+  <text x="455" y="208" class="card-text">1</text>
+  <text x="725" y="208" class="card-text">N</text>
+
+  <text x="898" y="305" class="card-text">1</text>
+  <text x="898" y="505" class="card-text">N</text>
+
+  <text x="452" y="568" class="card-text">1</text>
+  <text x="728" y="568" class="card-text">N</text>
+
+  
+  
+  <rect x="215" y="195" width="170" height="50" class="entity-box" />
+  <text x="300" y="220" class="entity-text">EVENTS</text>
+
+  
+  <rect x="795" y="195" width="170" height="50" class="entity-box" />
+  <text x="880" y="220" class="entity-text">TICKETS</text>
+
+  
+  <rect x="215" y="555" width="170" height="50" class="entity-box" />
+  <text x="300" y="580" class="entity-text">USERS</text>
+
+  
+  <rect x="795" y="555" width="170" height="50" class="entity-box" />
+  <text x="880" y="580" class="entity-text">BOOKINGS</text>
+
+  
+  
+  <polygon points="590,180 655,220 590,260 525,220" class="rel-diamond" />
+  <text x="590" y="220" class="rel-text">HAS</text>
+
+  
+  <polygon points="880,355 965,400 880,445 795,400" class="rel-diamond" />
+  <text x="880" y="400" class="rel-text">RESERVED_IN</text>
+
+  
+  <polygon points="590,540 660,580 590,620 520,580" class="rel-diamond" />
+  <text x="590" y="580" class="rel-text">MAKES</text>
+
+  
+  <ellipse cx="150" cy="68" rx="64" ry="21" class="attr-oval" />
+  <text x="150" y="68" class="pk-text">event_id</text>
+
+  <ellipse cx="285" cy="68" rx="50" ry="20" class="attr-oval" />
+  <text x="285" y="68" class="attr-text">title</text>
+
+  <ellipse cx="410" cy="68" rx="58" ry="20" class="attr-oval" />
+  <text x="410" y="68" class="attr-text">category</text>
+
+  <ellipse cx="88" cy="145" rx="52" ry="20" class="attr-oval" />
+  <text x="88" y="145" class="attr-text">venue</text>
+
+  <ellipse cx="88" cy="210" rx="64" ry="20" class="attr-oval" />
+  <text x="88" y="210" class="attr-text">event_date</text>
+
+  <ellipse cx="92" cy="275" rx="68" ry="20" class="attr-oval" />
+  <text x="92" y="275" class="attr-text">total_tickets</text>
+
+  <ellipse cx="215" cy="335" rx="84" ry="21" class="attr-oval" />
+  <text x="215" y="335" class="attr-text">available_tickets</text>
+
+  <ellipse cx="380" cy="335" rx="62" ry="20" class="attr-oval" />
+  <text x="380" y="335" class="attr-text">created_at</text>
+
+  
+  <ellipse cx="770" cy="72" rx="62" ry="21" class="attr-oval" />
+  <text x="770" y="72" class="pk-text">ticket_id</text>
+
+  <ellipse cx="915" cy="72" rx="62" ry="20" class="attr-oval" />
+  <text x="915" y="72" class="attr-text">seat_label</text>
+
+  <ellipse cx="1050" cy="72" rx="48" ry="20" class="attr-oval" />
+  <text x="1050" y="72" class="attr-text">tier</text>
+
+  <ellipse cx="1105" cy="155" rx="52" ry="20" class="attr-oval" />
+  <text x="1105" y="155" class="attr-text">price</text>
+
+  <ellipse cx="1105" cy="225" rx="54" ry="20" class="attr-oval" />
+  <text x="1105" y="225" class="attr-text">status</text>
+
+  <ellipse cx="1095" cy="295" rx="62" ry="20" class="attr-oval" />
+  <text x="1095" y="295" class="attr-text">created_at</text>
+
+  
+  <ellipse cx="115" cy="505" rx="60" ry="21" class="attr-oval" />
+  <text x="115" y="505" class="pk-text">user_id</text>
+
+  <ellipse cx="100" cy="580" rx="54" ry="20" class="attr-oval" />
+  <text x="100" y="580" class="attr-text">name</text>
+
+  <ellipse cx="120" cy="655" rx="54" ry="20" class="attr-oval" />
+  <text x="120" y="655" class="attr-text">email</text>
+
+  <ellipse cx="255" cy="720" rx="60" ry="20" class="attr-oval" />
+  <text x="255" y="720" class="attr-text">password</text>
+
+  <ellipse cx="405" cy="705" rx="64" ry="20" class="attr-oval" />
+  <text x="405" y="705" class="attr-text">created_at</text>
+
+  
+  <ellipse cx="1095" cy="500" rx="68" ry="21" class="attr-oval" />
+  <text x="1095" y="500" class="pk-text">booking_id</text>
+
+  <ellipse cx="1100" cy="575" rx="82" ry="21" class="attr-oval" />
+  <text x="1100" y="575" class="attr-text">idempotency_key</text>
+
+  <ellipse cx="1095" cy="650" rx="74" ry="20" class="attr-oval" />
+  <text x="1095" y="650" class="attr-text">booking_status</text>
+
+  <ellipse cx="995" cy="735" rx="72" ry="20" class="attr-oval" />
+  <text x="995" y="735" class="attr-text">serving_node</text>
+
+  <ellipse cx="845" cy="735" rx="54" ry="20" class="attr-oval" />
+  <text x="845" y="735" class="attr-text">retries</text>
+
+  <ellipse cx="700" cy="735" rx="68" ry="20" class="attr-oval" />
+  <text x="700" y="735" class="attr-text">booking_time</text>
+</svg>
