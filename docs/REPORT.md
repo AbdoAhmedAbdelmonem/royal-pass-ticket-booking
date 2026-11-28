@@ -10,7 +10,7 @@
 
 ## 0. Project Links & Team Members
 
-- **GitHub Repository:** `[INSERT YOUR GITHUB REPOSITORY URL HERE]`
+- **GitHub Repository:** https://github.com/AbdoAhmedAbdelmonem/royal-pass-ticket-booking
 - **Submission Date:** `[INSERT SUBMISSION DATE — e.g., December 2026]`
 
 | # | Student Name | Student ID | Role / Contributions |
@@ -62,11 +62,11 @@ The system guarantees **zero double-bookings**, **no inventory overselling**, **
 
 ### Live Mission Control Topology (`http://127.0.0.1:4000`)
 
-![Mission Control Live Topology](./assets/01-mission-control-topology.jpg)
+![Mission Control Live Topology](https://raw.githubusercontent.com/AbdoAhmedAbdelmonem/royal-pass-ticket-booking/main/docs/assets/01-mission-control-topology.jpg)
 
 ### Live TCP Load Balancer Telemetry (`http://127.0.0.1:8088/stats`)
 
-![Load Balancer Live Stats Console](./assets/02-load-balancer-stats.jpg)
+![Load Balancer Live Stats Console](https://raw.githubusercontent.com/AbdoAhmedAbdelmonem/royal-pass-ticket-booking/main/docs/assets/02-load-balancer-stats.jpg)
 
 Observed live traffic distribution across `141` routed sockets (`3.3/s`, `0` failovers):
 - `cockroach1 (#1)`: `48` connections (`34%`, `26.3 KB` Sent / `74.3 KB` Recv)
@@ -79,7 +79,7 @@ Observed live traffic distribution across `141` routed sockets (`3.3/s`, `0` fai
 
 ### 3.1 Conceptual Chen ERD
 
-![Conceptual Chen ERD Diagram](./ERD.svg)
+![Conceptual Chen ERD Diagram](https://raw.githubusercontent.com/AbdoAhmedAbdelmonem/royal-pass-ticket-booking/main/docs/ERD.svg)
 
 - **`EVENTS (1) — HAS — (N) TICKETS`**: Each event owns multiple individually selectable seats (`ON DELETE CASCADE`).
 - **`USERS (1) — MAKES — (N) BOOKINGS`**: Each registered user places zero or more bookings via `user_id`.
@@ -87,7 +87,7 @@ Observed live traffic distribution across `141` routed sockets (`3.3/s`, `0` fai
 
 ### 3.2 Logical & Relational Schema Diagram
 
-![Logical Relational Database Schema](./Ticket%20Booking%20Schema.svg)
+![Logical Relational Database Schema](https://raw.githubusercontent.com/AbdoAhmedAbdelmonem/royal-pass-ticket-booking/main/docs/Ticket%20Booking%20Schema.svg)
 
 ### 3.3 Distributed Design Rationale (`db/schema.sql`)
 
@@ -188,17 +188,17 @@ Implemented identically in `backend/db.py` (`psycopg3`) and `web/src/lib/cockroa
 ### 5.1 Royal Pass Session Authentication (`:3000/login`)
 Standalone Login / Sign Up flow using salted `scrypt` hashing in CockroachDB and signed `HttpOnly` `royalpass_session` cookies.
 
-![Royal Pass Authentication UI](./assets/04-royal-pass-login.png)
+![Royal Pass Authentication UI](https://raw.githubusercontent.com/AbdoAhmedAbdelmonem/royal-pass-ticket-booking/main/docs/assets/04-royal-pass-login.png)
 
 ### 5.2 Seat Selection & Atomic Checkout (`:3000/`)
 Material Design 3 workspace with collapsible Navigation Rail (`RP`), live gateway telemetry (`Last Gateway Node #2`), event category filter chips, and seat availability grid.
 
-![Royal Pass Seat Checkout UI](./assets/05-royal-pass-checkout.jpg)
+![Royal Pass Seat Checkout UI](https://raw.githubusercontent.com/AbdoAhmedAbdelmonem/royal-pass-ticket-booking/main/docs/assets/05-royal-pass-checkout.jpg)
 
 ### 5.3 PostgreSQL / CockroachDB SQL Dashboard (`:5050`)
 Live SQL inspector showing `ticket_booking (root)` across `3/3` cluster nodes (`4` replicated tables, `171` total rows, `SERIALIZABLE` gateway routing).
 
-![SQL Dashboard Raft Flow](./assets/03-sql-dashboard-raft.png)
+![SQL Dashboard Raft Flow](https://raw.githubusercontent.com/AbdoAhmedAbdelmonem/royal-pass-ticket-booking/main/docs/assets/03-sql-dashboard-raft.png)
 
 ---
 
@@ -207,7 +207,7 @@ Live SQL inspector showing `ticket_booking (root)` across `3/3` cluster nodes (`
 ### 6.1 Automated Multi-Endpoint Connection Failover (`tests/failover_test.py`)
 Prepends unreachable dead ports (`26299`, `26298`) before the live cluster endpoints and confirms transparent failover recovery:
 
-![Multi-Endpoint Failover Output](./assets/07-multi-endpoint-failover.jpg)
+![Multi-Endpoint Failover Output](https://raw.githubusercontent.com/AbdoAhmedAbdelmonem/royal-pass-ticket-booking/main/docs/assets/07-multi-endpoint-failover.jpg)
 
 Observed result from live run:
 ```json
@@ -224,7 +224,7 @@ Observed result from live run:
 ### 6.2 Live Node-2 Chaos Failure & Quorum Recovery
 Stopping CockroachDB Node 2 (`:26258`) triggers automatic LB isolation while SQL queries keep succeeding seamlessly (`serving_node: 3`, `retries: 0`, `failovers: 0`, `exit=0`), then Node 2 restarts and rejoins Raft cleanly:
 
-![Live Node-2 Chaos Failover Output](./assets/06-chaos-node2-failover.jpg)
+![Live Node-2 Chaos Failover Output](https://raw.githubusercontent.com/AbdoAhmedAbdelmonem/royal-pass-ticket-booking/main/docs/assets/06-chaos-node2-failover.jpg)
 
 ### 6.3 Automated Concurrency Suite (`tests/load_test.py`)
 Run `.\.venv\Scripts\python.exe tests\load_test.py` against the active cluster to verify:

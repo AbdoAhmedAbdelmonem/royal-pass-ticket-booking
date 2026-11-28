@@ -2,6 +2,7 @@
 
 > **Course:** Distributed Database Systems (Fall 2026) — Faculty of Computers and Data Sciences, Alexandria University  
 > **Instructors:** Prof. Dr. Hatem • **TAs:** Eng. Zeina Sherif, Eng. Aly Sewelam  
+> **Repository:** https://github.com/AbdoAhmedAbdelmonem/royal-pass-ticket-booking  
 > **Core Stack:** CockroachDB `v23.1.0` (3-Node Cluster) • TCP Round-Robin Load Balancer (`:26250` / `:8088`) • Python `psycopg3` • Next.js 16 (Material Design 3)
 
 **Royal Pass** is a fault-tolerant distributed ticket booking platform designed to withstand high-concurrency seat contention, duplicate retry storms, network disconnects, and single-node outages while preserving strict **SERIALIZABLE** consistency and **zero double-booking** guarantees.
@@ -41,7 +42,7 @@
 
 ### Live Mission Control Topology (`:4000`)
 
-![Mission Control Distributed Topology](./docs/assets/01-mission-control-topology.jpg)
+![Mission Control Distributed Topology](https://raw.githubusercontent.com/AbdoAhmedAbdelmonem/royal-pass-ticket-booking/main/docs/assets/01-mission-control-topology.jpg)
 
 *Mission Control orchestrating all 3 live CockroachDB nodes (`:26257`, `:26258`, `:26259`), the TCP Round-Robin Load Balancer (`:26250`), Next.js App (`:3000`), Python `psycopg3` API (`:8090`), and SQL Dashboard (`:5050`) with active 3x Raft replication.*
 
@@ -51,11 +52,11 @@
 
 ### 2.1 Conceptual Entity-Relationship Diagram (Chen ERD)
 
-![Royal Pass Conceptual Chen ERD](./docs/ERD.svg)
+![Royal Pass Conceptual Chen ERD](https://raw.githubusercontent.com/AbdoAhmedAbdelmonem/royal-pass-ticket-booking/main/docs/ERD.svg)
 
 ### 2.2 Logical & Relational Schema Diagram
 
-![Royal Pass Relational Database Schema](./docs/Ticket%20Booking%20Schema.svg)
+![Royal Pass Relational Database Schema](https://raw.githubusercontent.com/AbdoAhmedAbdelmonem/royal-pass-ticket-booking/main/docs/Ticket%20Booking%20Schema.svg)
 
 ### 2.3 Distributed Schema Highlights (`db/schema.sql`)
 
@@ -157,22 +158,22 @@ Implemented symmetrically across **Python (`backend/db.py`, `backend/booking_ser
 ### 4.1 Authentication & Distributed Session (`:3000/login`)
 Standalone Sign In / Sign Up screen backed by salted **`scrypt`** password hashes in `users.password_hash` and HMAC-SHA256 signed `HttpOnly` cookies (`royalpass_session`).
 
-![Royal Pass Login Screen](./docs/assets/04-royal-pass-login.png)
+![Royal Pass Login Screen](https://raw.githubusercontent.com/AbdoAhmedAbdelmonem/royal-pass-ticket-booking/main/docs/assets/04-royal-pass-login.png)
 
 ### 4.2 Event Discovery & Atomic Seat Checkout (`:3000/`)
 Adaptive Material Design 3 workspace with collapsible navigation rail (`RP`), live cluster quorum indicator (`3/3`), category filters, seat tiers (`Orchestra`, `Balcony`, `Gallery`), and atomic checkout showing serving gateway node.
 
-![Royal Pass Seat Checkout Screen](./docs/assets/05-royal-pass-checkout.jpg)
+![Royal Pass Seat Checkout Screen](https://raw.githubusercontent.com/AbdoAhmedAbdelmonem/royal-pass-ticket-booking/main/docs/assets/05-royal-pass-checkout.jpg)
 
 ### 4.3 TCP Load Balancer Web Stats Console (`:8088/stats`)
 Live round-robin distribution across all 3 healthy CockroachDB backends (`48` / `46` / `47` connections — `34%` / `33%` / `33%` share across `141` routed sockets, `0` failovers), Sent/Recv byte counters, and paginated traffic stream.
 
-![Load Balancer Stats Dashboard](./docs/assets/02-load-balancer-stats.jpg)
+![Load Balancer Stats Dashboard](https://raw.githubusercontent.com/AbdoAhmedAbdelmonem/royal-pass-ticket-booking/main/docs/assets/02-load-balancer-stats.jpg)
 
 ### 4.4 SQL Inspector & Raft Quorum Flow (`:5050`)
 Multi-node PostgreSQL/CockroachDB dashboard inspecting `ticket_booking` (`4` tables, `171` rows, `SERIALIZABLE` gateway routing via `Node #3` across the `3/3` Raft quorum).
 
-![SQL Dashboard & Raft Flow](./docs/assets/03-sql-dashboard-raft.png)
+![SQL Dashboard & Raft Flow](https://raw.githubusercontent.com/AbdoAhmedAbdelmonem/royal-pass-ticket-booking/main/docs/assets/03-sql-dashboard-raft.png)
 
 ---
 
@@ -181,12 +182,12 @@ Multi-node PostgreSQL/CockroachDB dashboard inspecting `ticket_booking` (`4` tab
 ### 5.1 Live Multi-Endpoint Connection Failover (`tests/failover_test.py`)
 Prepends unreachable dead ports (`26299`, `26298`) ahead of the cluster endpoints and verifies automatic failover back to the live gateway (`failovers_handled: 2`, recovered cleanly on `Node #1`, `events_read: 6`).
 
-![Multi-Endpoint Failover Verification](./docs/assets/07-multi-endpoint-failover.jpg)
+![Multi-Endpoint Failover Verification](https://raw.githubusercontent.com/AbdoAhmedAbdelmonem/royal-pass-ticket-booking/main/docs/assets/07-multi-endpoint-failover.jpg)
 
 ### 5.2 Live Node-2 Shutdown & Raft Quorum Chaos Demo (`--chaos-loop`)
 Stopping CockroachDB Node 2 (`:26258`) triggers health-check eviction in the Load Balancer while transactions keep succeeding seamlessly across the remaining 2 nodes (`serving_node: 3`, `retries: 0`, `exit=0`), followed by Node 2 rejoining Raft automatically.
 
-![Live Node-2 Chaos Failover Test](./docs/assets/06-chaos-node2-failover.jpg)
+![Live Node-2 Chaos Failover Test](https://raw.githubusercontent.com/AbdoAhmedAbdelmonem/royal-pass-ticket-booking/main/docs/assets/06-chaos-node2-failover.jpg)
 
 ### 5.3 Full Automated Concurrency Suite (`tests/load_test.py`)
 Run against the live 3-node cluster to validate all three concurrency proofs (with automatic cleanup of temporary `[LOADTEST]` records):
